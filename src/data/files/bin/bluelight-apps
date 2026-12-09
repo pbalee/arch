@@ -19,51 +19,20 @@ I_USER=${SUDO_USER:-${USER:-root}}
 # shellcheck disable=SC1090
 source "$LIB"
 
-# Elemek (a megjelenítés sorrendje)
-IDS=(libreoffice gaming printer kvm vbox chrome brave rustdesk media video freecad solidcraft godot androidsdk ollama flatpak wxscreensaver terep2)
+# Elemek: az extras.conf katalógusból (ugyanaz, mint a telepítőé), a megjelenítés sorrendje a fájl szerinti
+catalog_load "${BL_FILES:-/usr/local/share/bluelight/files}/extras.conf"
+IDS=(); for _id in "${CAT_IDS[@]}"; do cat_flag "$_id" apps && IDS+=("$_id"); done; unset _id
 
 # def <id>  ->  LABEL, PAC (pacman), AUR (AUR), CHECK (csomagnév vagy /útvonal), POST (telepítés után), UNPOST (eltávolítás előtt)
 def() {
   LABEL=""; PAC=(); AUR=(); CHECK=""; POST=""; UNPOST=""
-  case $1 in
-    libreoffice) LABEL="LibreOffice (magyar nyelvi csomagokkal)"
-      PAC=(libreoffice-fresh libreoffice-fresh-hu); CHECK=libreoffice-fresh ;;
-    gaming) LABEL="Játék: Steam, Lutris, Wine, GameMode, ProtonUp-Qt"
-      PAC=(steam lutris gamemode lib32-gamemode gamescope mangohud wine wine-gecko wine-mono
-           lib32-freetype2 lib32-gnutls lib32-libglvnd lib32-vulkan-icd-loader)
-      AUR=(python-inputs protonup-qt); CHECK=steam ;;
-    vbox) LABEL="VirtualBox (host + dkms)"
-      PAC=(linux-headers virtualbox virtualbox-host-dkms); CHECK=virtualbox; POST=post_vbox ;;
-    printer) LABEL="Nyomtató: HP LaserJet M1005 MFP (CUPS + HPLIP)"
-      PAC=(cups hplip system-config-printer sane simple-scan); AUR=(hplip-plugin); CHECK=hplip; POST=setup_printer ;;
-    kvm) LABEL="Virtuális gépek: QEMU/KVM + virt-manager (libvirt)"
-      PAC=(qemu-desktop libvirt edk2-ovmf virt-manager virt-install dnsmasq libosinfo swtpm); CHECK=virt-manager; POST=setup_kvm ;;
-    chrome) LABEL="Google Chrome (AUR)"; AUR=(google-chrome); CHECK=google-chrome ;;
-    brave) LABEL="Brave böngésző (AUR)"; AUR=(brave-bin); CHECK=brave-bin ;;
-    rustdesk) LABEL="RustDesk távoli asztal (AUR) + szolgáltatás"
-      AUR=(rustdesk-bin); CHECK=rustdesk-bin; POST=post_rustdesk; UNPOST=unpost_rustdesk ;;
-    media) LABEL="Média: yt-dlp, ffmpeg, GStreamer kodekek, Drawing"
-      PAC=(yt-dlp ffmpeg gst-libav gst-plugins-bad gst-plugins-ugly gst-thumbnailers drawing); CHECK=drawing ;;
-    video) LABEL="Videó: Kdenlive, Shotcut, OBS, LosslessCut, Screenkey"
-      PAC=(kdenlive shotcut obs-studio screenkey); AUR=(losslesscut-bin); CHECK=kdenlive ;;
-    freecad) LABEL="CAD: FreeCAD"; PAC=(freecad); CHECK=freecad ;;
-    solidcraft) LABEL="SolidCraft CAD (GitHub AppImage)"
-      PAC=(fuse2 fuse3); CHECK=/opt/solidcraft/solidcraft.AppImage; POST=install_solidcraft; UNPOST=unpost_solidcraft ;;
-    godot) LABEL="Godot (standard + Mono)"
-      PAC=(godot godot-mono); CHECK=godot ;;
-    androidsdk) LABEL="Android SDK/NDK + Java 17 + adb (Godot exporthoz, kész beállítással)"
-      PAC=(jdk17-openjdk android-tools)
-      AUR=(android-sdk android-sdk-platform-tools android-sdk-build-tools android-sdk-cmdline-tools-latest)
-      CHECK=android-sdk; POST=godot_android_setup; UNPOST=unpost_devtools ;;
-    ollama) LABEL="Ollama (helyi AI; NVIDIA-nál CUDA – nagy letöltés)"
-      PAC=(ollama); pacman -Q nvidia-utils >/dev/null 2>&1 && PAC+=(ollama-cuda); CHECK=ollama ;;
-    flatpak) LABEL="Flatpak + Flathub"; PAC=(flatpak); CHECK=flatpak; POST=post_flatpak ;;
-    wxscreensaver) LABEL="wxscreensaver (Wayland képernyőkímélő, saját GitHub)"
-      CHECK=wxscreensaver; POST=install_wxscreensaver ;;
-    terep2) LABEL="Terep2 (Godot, Linux – Google Drive-ról)"
-      CHECK=/opt/terep2; POST=install_terep2; UNPOST=unpost_terep2 ;;
-    *) return 1 ;;
-  esac
+  [[ -n ${C_TITLE[$1]:-} ]] && cat_flag "$1" apps || return 1
+  LABEL=${C_LABEL[$1]}; POST=${C_POST[$1]}; UNPOST=${C_UNPOST[$1]}
+  read -ra PAC <<<"${C_PAC[$1]}"; read -ra AUR <<<"${C_AUR[$1]}"
+  CHECK=${C_CHECK[$1]:-${PAC[0]:-${AUR[0]:-}}}
+  # NVIDIA-s gépen az Ollama CUDA-s változata is kell
+  [[ $1 == ollama ]] && pacman -Q nvidia-utils >/dev/null 2>&1 && PAC+=(ollama-cuda)
+  return 0
 }
 
 post_vbox()      { run gpasswd -a "$I_USER" vboxusers; say "VirtualBox: a vboxusers csoport csak újra bejelentkezés után él."; }

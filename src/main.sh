@@ -18,6 +18,9 @@ esac
 
 # shellcheck disable=SC1090
 for f in "$BL_SRC"/config.sh "$BL_SRC"/lib/*.sh "$BL_SRC"/steps/*.sh; do source "$f"; done
+# az extrák katalógusa (ugyanaz a fájl és értelmező, mint a célrendszeren)
+source "$BL_HOST_FILES/lib/bluelight/parts/05-catalog.sh"
+catalog_load "$BL_HOST_FILES/extras.conf"
 
 
 

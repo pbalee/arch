@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # ----------------------------------------------------------- csomagok -------
 build_package_list() {
+  local _x=()
   local ucode=""
   grep -q GenuineIntel /proc/cpuinfo && ucode=intel-ucode
   grep -q AuthenticAMD /proc/cpuinfo && ucode=amd-ucode
@@ -57,23 +58,12 @@ build_package_list() {
   esac
 
   # ---- Választható csoportok ----
-  has office  && PKGS+=(libreoffice-fresh libreoffice-fresh-hu)
-  has gaming  && PKGS+=(steam lutris gamemode lib32-gamemode gamescope mangohud wine wine-gecko wine-mono
-                        lib32-freetype2 lib32-gnutls lib32-libglvnd lib32-vulkan-icd-loader)
-  has vbox    && PKGS+=(virtualbox virtualbox-host-dkms)
-  has kvm     && PKGS+=(qemu-desktop libvirt edk2-ovmf virt-manager virt-install dnsmasq libosinfo swtpm)
-  has printer && PKGS+=(cups hplip system-config-printer sane simple-scan)
-  has freecad && PKGS+=(freecad)
-  has solidcraft && PKGS+=(fuse2 fuse3)
-  has flatpak && PKGS+=(flatpak)
-  has samba   && PKGS+=(samba)
-  has media   && PKGS+=(yt-dlp ffmpeg gst-libav gst-plugins-bad gst-plugins-ugly gst-thumbnailers drawing)
-  has video   && PKGS+=(kdenlive shotcut obs-studio screenkey)
-  has devtools && PKGS+=(godot godot-mono jdk17-openjdk android-tools)
-  if has ollama; then
-    PKGS+=(ollama)
-    [[ $GPU == nvidia ]] && PKGS+=(ollama-cuda)
-  fi
+  # Az extrák csomagjai az extras.conf-ból; a környezet-/GPU-függő kivételek alább
+  local xid
+  for xid in "${CAT_IDS[@]}"; do
+    cat_flag "$xid" host && has "$xid" && read -ra _x <<<"$(cat_pac "$xid")" && PKGS+=("${_x[@]}")
+  done
+  has ollama && [[ $GPU == nvidia ]] && PKGS+=(ollama-cuda)
   [[ $DE == xfce ]] && has screensaver && PKGS+=(xscreensaver)
   if [[ $DE == xfce && $DARKTHEME == arc ]]; then
     PKGS+=(arc-gtk-theme)

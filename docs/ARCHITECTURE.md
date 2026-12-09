@@ -1,4 +1,4 @@
-# Felépítés (v0.2 – a régi, bevált `install.sh` v3.50 moduláris portja)
+# Felépítés (v0.3 – a régi, bevált `install.sh` v3.50 moduláris portja)
 
 A működés és a kinézet szándékosan megegyezik a régi egyfájlos scriptével
 (<https://github.com/pbalee/arch-install>); csak külön fájlokra van bontva.
@@ -19,3 +19,10 @@ tests/                     szintaxis, modul-paritás, chroot-előkészítés
 
 A célrendszerre kerül: `/usr/local/lib/bluelight/`, `/usr/local/share/bluelight/files/`,
 `/usr/local/bin/bluelight-apps`; a chroot-modulok ideiglenesen a `/root/bluelight-chroot/` alatt.
+
+## Az extrák katalógusa (v0.3)
+Az extra csomagok és szolgáltatások egyetlen helyen, a `src/data/files/extras.conf` fájlban vannak
+(azonosító | cím | súgó | alapból kijelölt | pacman | AUR | ellenőrző | alkalmazás-cím | post | unpost | jelzők).
+Ebből áll össze a telepítő pipálós listája, a pacstrap csomaglistája, az AUR-lista és a `bluelight-apps`
+katalógusa is (közös értelmező: `parts/05-catalog.sh`). Új extra felvétele = egy új sor.
+A DE-/GPU-függő kivételek (ollama-cuda, xscreensaver, arc-gtk, ksuperkey, rewaita) a kódban maradtak.

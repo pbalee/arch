@@ -18,6 +18,7 @@ source "$CH/00-common.sh"
 export I_USER
 # shellcheck disable=SC1091
 source /usr/local/lib/bluelight/lib.sh
+catalog_load "$BL_FILES/extras.conf"
 for f in "$CH"/[1-9]*.sh; do source "$f"; done
 
 ALIASES=$(cat "$BL_FILES/shell/aliases.sh")

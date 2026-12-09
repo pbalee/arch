@@ -1,18 +1,12 @@
 # shellcheck shell=bash
 aur_build() {
-  local pkgs=()
-  has aur      && pkgs+=(yay-bin)
-  has chrome   && pkgs+=(google-chrome)
-  has printer  && pkgs+=(hplip-plugin)
-  has rustdesk && pkgs+=(rustdesk-bin)
-  has glava    && pkgs+=(glava)
+  local pkgs=() _x=()
+  # Az AUR-csomagok az extras.conf-ból (a sorrend a fájl szerinti); a kivételek külön
+  local xid
+  for xid in "${CAT_IDS[@]}"; do
+    cat_flag "$xid" host && has "$xid" && read -ra _x <<<"$(cat_aur "$xid")" && pkgs+=("${_x[@]}")
+  done
   has glava && [[ $I_DE == xfce ]] && pkgs+=(ksuperkey)
-  has brave    && pkgs+=(brave-bin)
-  has video    && pkgs+=(losslesscut-bin)
-  # ProtonUp-Qt: előbb a Python-függőségei (AUR), ez a sorrend számít
-  has gaming   && pkgs+=(python-inputs protonup-qt)   # a python-steam a protonup-qt függőségeként települ
-  # Android SDK: az "android-sdk" az alap, a másik kettő ráépül
-  has devtools && pkgs+=(android-sdk android-sdk-platform-tools android-sdk-build-tools android-sdk-cmdline-tools-latest)
   # GNOME: Rewaita (téma-színezés) + modern ikontéma
   [[ $I_DE == gnome ]] && pkgs+=(rewaita)
   aur_install "${pkgs[@]}"
