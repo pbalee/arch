@@ -1,0 +1,4 @@
+# title: Fájlmegosztás: Samba
+# help: Samba szerver; a tűzfalban a portjai megnyílnak
+# default: on
+samba

@@ -1,0 +1,4 @@
+# title: Flatpak + Flathub
+# help: Flatpak csomagkezelő
+# default: on
+flatpak

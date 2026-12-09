@@ -1,0 +1,7 @@
+# title: Videó: Kdenlive, Shotcut, OBS
+# help: Videóvágók és képernyőfelvétel
+# default: on
+kdenlive
+shotcut
+obs-studio
+screenkey

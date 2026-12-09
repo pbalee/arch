@@ -1,0 +1,11 @@
+# title: Virtuális gépek: QEMU/KVM
+# help: QEMU + libvirt + virt-manager (edk2-ovmf, swtpm, dnsmasq)
+# default: off
+qemu-desktop
+libvirt
+edk2-ovmf
+virt-manager
+virt-install
+dnsmasq
+libosinfo
+swtpm

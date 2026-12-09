@@ -1,0 +1,5 @@
+# title: Irodai csomag: LibreOffice
+# help: LibreOffice magyar nyelvi csomagokkal
+# default: on
+libreoffice-fresh
+libreoffice-fresh-hu

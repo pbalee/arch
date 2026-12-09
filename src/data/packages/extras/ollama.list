@@ -1,0 +1,4 @@
+# title: Helyi AI: Ollama
+# help: Ollama (NVIDIA-nál CUDA-támogatással)
+# default: off
+ollama

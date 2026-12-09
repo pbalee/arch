@@ -1,0 +1,7 @@
+# title: Fejlesztés: Godot + Android SDK alapok
+# help: Godot, Godot Mono, JDK 17, android-tools (az SDK-csomagok külön lépésben)
+# default: off
+godot
+godot-mono
+jdk17-openjdk
+android-tools

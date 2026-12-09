@@ -1,0 +1,10 @@
+# title: Média eszközök
+# help: yt-dlp, ffmpeg, GStreamer kodekek, miniatűrök, Drawing
+# default: on
+yt-dlp
+ffmpeg
+gst-libav
+gst-plugins-bad
+gst-plugins-ugly
+gst-thumbnailers
+drawing
