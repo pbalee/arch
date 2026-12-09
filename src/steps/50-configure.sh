@@ -23,7 +23,7 @@ configure_system() {
   pbar 62 "Chroot fázis 2: AUR, témák, profilok"
   run_logged env PROG_BASE=62 PROG_RANGE=36 PROG_K=16 PROG_ROWS=${PROG_ROWS:-} PROG_COLS=${PROG_COLS:-} arch-chroot /mnt /root/bluelight-chroot/main.sh phase2 || warn "A fázis 2 figyelmeztetéssel zárult (AUR/profil), lásd $LOG_FILE"
 
-  rm -f /mnt/root/install.env /mnt/root/bluelight-chroot/main.sh
+  rm -rf /mnt/root/install.env /mnt/root/bluelight-chroot
   cp "$LOG_FILE" /mnt/var/log/arch-install.log 2>/dev/null || true
   [[ -s $WARN_FILE ]] && cat "$WARN_FILE" >> /mnt/var/log/arch-install-warnings.txt
   return 0
