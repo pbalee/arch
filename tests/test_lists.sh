@@ -21,4 +21,10 @@ assert_not_contains "$out" "#" "a megjegyzések kimaradnak"
 # duplikáció a base-ben
 dups=$(pkg_read src/data/packages/base.list | sort | uniq -d | tr '\n' ' ')
 assert_eq "$dups" "" "nincs duplikált csomag a base.list-ben"
+# az élő ISO-n csak ezek a kis csomagok települhetnek (a nagy könyvtárak frissítése tönkreteszi az élő rendszert)
+live=$(grep -E 'pacman -S .*--needed' src/steps/10-preflight.sh | head -1)
+for bad in openssl glibc curl pacman systemd; do
+  [[ " $live " == *" $bad "* ]] && t_fail "a preflight nem telepíthet az élő rendszerre: $bad"
+done
+t_ok "az élő rendszerre telepített csomagok biztonságosak"
 t_done

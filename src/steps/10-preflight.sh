@@ -55,8 +55,10 @@ step_preflight() {
   say "A live rendszer pacman-jának beállítása"
   if (( ! BL_DRY )); then
     tune_pacman /etc/pacman.conf
+    # Csak a legszükségesebb apró csomagok (az ISO többi csomagját NEM frissítjük: a részleges frissítés
+    # – pl. openssl – függőségi ütközést okoz az élő rendszeren). Az openssl az ISO-n már megvan.
     retry 3 5 pacman -Sy --noconfirm
-    retry 3 5 pacman -S --noconfirm --needed archlinux-keyring dialog gptfdisk terminus-font openssl
+    retry 3 5 pacman -S --noconfirm --needed archlinux-keyring dialog gptfdisk terminus-font
     set_console
   fi
   ok "Kész."
