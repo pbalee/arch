@@ -59,3 +59,6 @@ A `WIPE_CONFIRM=yes` kötelező: ez a lemez törlésének kifejezett megerősít
 - `curl | bash` kockázat csökkentése: rögzített kiadás (`BL_REF`) és `BL_SHA256`.
 
 Licenc: lásd a tároló beállításait.
+
+
+> **v0.2.0:** a telepítő a régi, bevált `arch-install` v3.50 moduláris újraírása (azonos funkciók és kinézet). Lásd `docs/ARCHITECTURE.md`.

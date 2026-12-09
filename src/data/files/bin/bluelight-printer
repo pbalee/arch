@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# HP nyomtató beállítása (hp-setup). Terminálon kívül magát egy terminálban indítja újra.
+if [[ ! -t 0 ]]; then
+  for t in xfce4-terminal konsole kgx gnome-terminal; do
+    command -v "$t" >/dev/null || continue
+    case $t in xfce4-terminal) exec "$t" -x "$0" ;; konsole) exec "$t" -e "$0" ;; *) exec "$t" -- "$0" ;; esac
+  done
+  exit 1
+fi
+AUTO="$HOME/.config/autostart/bluelight-printer-first.desktop"
+echo "HP nyomtató beállítása. Csatlakoztasd a nyomtatót USB-n, és kapcsold be."
+read -rp "Enter = folytatás, n = kihagyás: " a
+[[ $a == n ]] && { rm -f "$AUTO"; exit 0; }
+systemctl is-active --quiet cups || sudo systemctl enable --now cups.service
+# A plugin-állapot verziója egyezzen a hplip-pel (az AUR-plugin lemaradhat; különben a hp-setup letölteni próbálja és megakad)
+hv=$(pacman -Q hplip 2>/dev/null | sed -E 's/^hplip ([0-9]+:)?([^-]+)-.*/\2/')
+[[ -n $hv && -f /var/lib/hp/hplip.state ]] && sudo sed -i "s/^version *=.*/version = $hv/" /var/lib/hp/hplip.state
+if sudo hp-setup -i; then rm -f "$AUTO"; fi
+read -rp "Enter a kilépéshez..." _

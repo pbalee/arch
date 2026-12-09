@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+echo "==> Csomag-gyorsítótár takarítása (2 verzió marad)"
+sudo paccache -rk2
+orphans=$(pacman -Qtdq 2>/dev/null || true)
+if [[ -n $orphans ]]; then
+  echo "==> Árva csomagok eltávolítása"
+  sudo pacman -Rns --noconfirm $orphans
+fi
+echo "==> Journal takarítása (7 nap marad)"
+sudo journalctl --vacuum-time=7d
+echo "Takarítás kész!"

@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# bluelight-apps – alkalmazások utólagos telepítése és eltávolítása pipálós listával
+#   bluelight-apps                terminálos (dialog) pipálós lista; magától kér sudo jelszót
+#   bluelight-apps --list         az elemek és állapotuk kiírása
+#   bluelight-apps --grub         GRUB téma váltása (blackice / bunnyram / nincs); a listában a "GRUB téma" gomb is ezt nyitja
+#   bluelight-apps --apply --user NÉV --install "id id" --remove "id id"   (root; ezt hívja a program)
+set -u
+LIB=/usr/local/lib/bluelight/lib.sh
+[[ -r $LIB ]] || { echo "Hiányzik: $LIB" >&2; exit 1; }
+
+SELECTED=""
+has()  { tr " " "\n" <<<"$SELECTED" | grep -qx -- "$1"; }
+say()  { printf '\n\e[1;36m  -> %s\e[0m\n' "$*"; }
+warn() { printf '\e[1;33m  [!] %s\e[0m\n' "$*"; }
+DRY=${BLUELIGHT_DRY:-0}
+GH_USER=${I_GH_USER:-pbalee}; GH_REPO=${I_GH_REPO:-arch-install}; GH_BRANCH=${I_GH_BRANCH:-main}
+run()  { if [[ $DRY == 1 ]]; then echo "DRY: $*"; else "$@"; fi; }
+I_USER=${SUDO_USER:-${USER:-root}}
+# shellcheck disable=SC1090
+source "$LIB"
+
+# Elemek (a megjelenítés sorrendje)
+IDS=(libreoffice gaming printer kvm vbox chrome brave rustdesk media video freecad solidcraft godot androidsdk ollama flatpak wxscreensaver terep2)
+
+# def <id>  ->  LABEL, PAC (pacman), AUR (AUR), CHECK (csomagnév vagy /útvonal), POST (telepítés után), UNPOST (eltávolítás előtt)
+def() {
+  LABEL=""; PAC=(); AUR=(); CHECK=""; POST=""; UNPOST=""
+  case $1 in
+    libreoffice) LABEL="LibreOffice (magyar nyelvi csomagokkal)"
+      PAC=(libreoffice-fresh libreoffice-fresh-hu); CHECK=libreoffice-fresh ;;
+    gaming) LABEL="Játék: Steam, Lutris, Wine, GameMode, ProtonUp-Qt"
+      PAC=(steam lutris gamemode lib32-gamemode gamescope mangohud wine wine-gecko wine-mono
+           lib32-freetype2 lib32-gnutls lib32-libglvnd lib32-vulkan-icd-loader)
+      AUR=(python-inputs protonup-qt); CHECK=steam ;;
+    vbox) LABEL="VirtualBox (host + dkms)"
+      PAC=(linux-headers virtualbox virtualbox-host-dkms); CHECK=virtualbox; POST=post_vbox ;;
+    printer) LABEL="Nyomtató: HP LaserJet M1005 MFP (CUPS + HPLIP)"
+      PAC=(cups hplip system-config-printer sane simple-scan); AUR=(hplip-plugin); CHECK=hplip; POST=setup_printer ;;
+    kvm) LABEL="Virtuális gépek: QEMU/KVM + virt-manager (libvirt)"
+      PAC=(qemu-desktop libvirt edk2-ovmf virt-manager virt-install dnsmasq libosinfo swtpm); CHECK=virt-manager; POST=setup_kvm ;;
+    chrome) LABEL="Google Chrome (AUR)"; AUR=(google-chrome); CHECK=google-chrome ;;
+    brave) LABEL="Brave böngésző (AUR)"; AUR=(brave-bin); CHECK=brave-bin ;;
+    rustdesk) LABEL="RustDesk távoli asztal (AUR) + szolgáltatás"
+      AUR=(rustdesk-bin); CHECK=rustdesk-bin; POST=post_rustdesk; UNPOST=unpost_rustdesk ;;
+    media) LABEL="Média: yt-dlp, ffmpeg, GStreamer kodekek, Drawing"
+      PAC=(yt-dlp ffmpeg gst-libav gst-plugins-bad gst-plugins-ugly gst-thumbnailers drawing); CHECK=drawing ;;
+    video) LABEL="Videó: Kdenlive, Shotcut, OBS, LosslessCut, Screenkey"
+      PAC=(kdenlive shotcut obs-studio screenkey); AUR=(losslesscut-bin); CHECK=kdenlive ;;
+    freecad) LABEL="CAD: FreeCAD"; PAC=(freecad); CHECK=freecad ;;
+    solidcraft) LABEL="SolidCraft CAD (GitHub AppImage)"
+      PAC=(fuse2 fuse3); CHECK=/opt/solidcraft/solidcraft.AppImage; POST=install_solidcraft; UNPOST=unpost_solidcraft ;;
+    godot) LABEL="Godot (standard + Mono)"
+      PAC=(godot godot-mono); CHECK=godot ;;
+    androidsdk) LABEL="Android SDK/NDK + Java 17 + adb (Godot exporthoz, kész beállítással)"
+      PAC=(jdk17-openjdk android-tools)
+      AUR=(android-sdk android-sdk-platform-tools android-sdk-build-tools android-sdk-cmdline-tools-latest)
+      CHECK=android-sdk; POST=godot_android_setup; UNPOST=unpost_devtools ;;
+    ollama) LABEL="Ollama (helyi AI; NVIDIA-nál CUDA – nagy letöltés)"
+      PAC=(ollama); pacman -Q nvidia-utils >/dev/null 2>&1 && PAC+=(ollama-cuda); CHECK=ollama ;;
+    flatpak) LABEL="Flatpak + Flathub"; PAC=(flatpak); CHECK=flatpak; POST=post_flatpak ;;
+    wxscreensaver) LABEL="wxscreensaver (Wayland képernyőkímélő, saját GitHub)"
+      CHECK=wxscreensaver; POST=install_wxscreensaver ;;
+    terep2) LABEL="Terep2 (Godot, Linux – Google Drive-ról)"
+      CHECK=/opt/terep2; POST=install_terep2; UNPOST=unpost_terep2 ;;
+    *) return 1 ;;
+  esac
+}
+
+post_vbox()      { run gpasswd -a "$I_USER" vboxusers; say "VirtualBox: a vboxusers csoport csak újra bejelentkezés után él."; }
+post_rustdesk()  { run systemctl enable --now rustdesk || warn "A rustdesk szolgáltatás indítása nem sikerült."; }
+unpost_rustdesk(){ run systemctl disable --now rustdesk 2>/dev/null; }
+post_flatpak()   { run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; }
+unpost_solidcraft() { run rm -rf /opt/solidcraft /usr/local/bin/solidcraft /usr/share/applications/solidcraft.desktop; }
+unpost_terep2()  { run rm -rf /opt/terep2 /usr/share/applications/terep2.desktop; }
+unpost_devtools(){ run rm -f /etc/profile.d/android-sdk.sh; }
+
+is_installed() {
+  def "$1" || return 1
+  if [[ $CHECK == /* ]]; then [[ -e $CHECK ]]; else pacman -Qq "$CHECK" >/dev/null 2>&1; fi
+}
+
+# ---------- gyökér-munkamenet: telepítés / eltávolítás ----------
+apply() {
+  local id p inst=() rem=() keep='linux-headers ffmpeg dosfstools'
+  SELECTED="$INSTALL"          # a lib has() függvénye ezt nézi (pl. devtools)
+  for id in $INSTALL; do
+    def "$id" || continue
+    say "Telepítés: $LABEL"
+    (( ${#PAC[@]} )) && { run pacman -S --needed --noconfirm "${PAC[@]}" || warn "Nem települt minden csomag: $LABEL"; }
+    (( ${#AUR[@]} )) && run aur_install "${AUR[@]}"
+    [[ -n $POST ]] && "$POST"
+  done
+  for id in $REMOVE; do
+    def "$id" || continue
+    say "Eltávolítás: $LABEL"
+    [[ -n $UNPOST ]] && "$UNPOST"
+    rem=()
+    for p in "${AUR[@]}" "${PAC[@]}"; do
+      [[ " $keep " == *" $p "* ]] && continue
+      pacman -Qq "$p" >/dev/null 2>&1 && rem+=("$p")
+    done
+    # wxscreensaver: csomagként települt
+    [[ $id == wxscreensaver ]] && pacman -Qq wxscreensaver >/dev/null 2>&1 && rem+=(wxscreensaver)
+    if (( ${#rem[@]} )); then
+      run pacman -Rns --noconfirm "${rem[@]}" 2>/dev/null || {
+        for p in "${rem[@]}"; do run pacman -Rns --noconfirm "$p" >/dev/null 2>&1 || warn "Nem távolítható el (más csomag igényli): $p"; done; }
+    fi
+    [[ $id == androidsdk ]] && run rm -rf /opt/android-sdk
+  done
+  say "Kész."
+}
+
+# ---------- felhasználói felület ----------
+ui_checklist() {   # stdout: kijelölt azonosítók; a kilépési kód nem 0, ha mégse
+  local id rows=() out
+  for id in "${IDS[@]}"; do
+    def "$id"
+    if is_installed "$id"; then rows+=("$id" "$LABEL" on); else rows+=("$id" "$LABEL" off); fi
+  done
+  while :; do
+    out=$(dialog --stdout --separate-output --title "Bluelight alkalmazások" --extra-button --extra-label "GRUB téma" \
+          --checklist "Szóköz = kijelölés (pipa: telepítve lesz, pipa nélkül: eltávolítjuk), Enter = alkalmaz" 0 0 0 "${rows[@]}")
+    case $? in
+      0) break ;;
+      3) grub_ui >&2 ;;   # a "GRUB téma" gomb: témaváltás, utána vissza a listához
+      *) return 1 ;;
+    esac
+  done
+  tr '\n' ' ' <<<"$out"
+}
+
+# ---------- GRUB téma váltása ----------
+grub_current() {
+  local t; t=$(sed -n 's|^GRUB_THEME="\?\([^"]*\)"\?$|\1|p' /etc/default/grub 2>/dev/null | tail -1)
+  [[ -n $t ]] && basename "$(dirname "$t")" || echo none
+}
+grub_ui() {
+  local cur choice
+  cur=$(grub_current)
+  choice=$(dialog --stdout --title "GRUB téma" --radiolist "Melyik téma legyen a rendszerindító menün? (Enter = alkalmaz)" 0 0 0 \
+      blackice "Blackice (neon HUD, Arch-chan)"        "$([[ $cur == blackice ]] && echo on || echo off)" \
+      bunnyram "Bunnyram (szerverszobás háttér)"       "$([[ $cur == bunnyram ]] && echo on || echo off)" \
+      none     "Nincs téma (alap GRUB)"                "$([[ $cur == none ]] && echo on || echo off)") || return 0
+  [[ $choice == "$cur" ]] && return 0
+  clear
+  local runner=(); (( EUID == 0 )) || runner=(sudo)
+  "${runner[@]}" /usr/local/bin/bluelight-apps --grub-apply "$choice"
+  echo; read -rp "Enter a folytatáshoz..." _
+}
+# root: a téma letöltése a GitHub-repóból és a GRUB újraírása
+grub_apply() {
+  local name=$1 grub_dir=/boot/grub tmp ex
+  [[ -f /etc/default/grub ]] || { echo "Nincs /etc/default/grub." >&2; return 1; }
+  setv() { if grep -q "^#\?$1=" /etc/default/grub; then sed -i "s|^#\?$1=.*|$1=$2|" /etc/default/grub; else echo "$1=$2" >> /etc/default/grub; fi; }
+  if [[ $name == none ]]; then
+    sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' /etc/default/grub
+  else
+    tmp=$(mktemp -d); ex="$tmp/${GH_REPO}-${GH_BRANCH}"
+    say "GRUB téma ($name) letöltése"
+    if ! { curl -fsSL -o "$tmp/r.tar.gz" "https://github.com/${GH_USER}/${GH_REPO}/archive/refs/heads/${GH_BRANCH}.tar.gz" && tar -xzf "$tmp/r.tar.gz" -C "$tmp"; } \
+       || [[ ! -f $ex/$name/theme.txt ]]; then
+      warn "A téma letöltése nem sikerült, a GRUB beállításához nem nyúltam."; rm -rf "$tmp"; return 1
+    fi
+    mkdir -p "$grub_dir/themes"; rm -rf "$grub_dir/themes/$name"; cp -r "$ex/$name" "$grub_dir/themes/$name"; rm -rf "$tmp"
+    setv GRUB_THEME "\"$grub_dir/themes/$name/theme.txt\""
+    setv GRUB_GFXMODE '"1920x1080,auto"'
+    setv GRUB_GFXPAYLOAD_LINUX keep
+    sed -i -E 's|^(GRUB_TERMINAL(_OUTPUT)?=.*console.*)|#\1|' /etc/default/grub
+  fi
+  say "GRUB beállítások újraírása"
+  grub-mkconfig -o "$grub_dir/grub.cfg" 2>&1 | tail -n 5 && echo "Kész: a változás a következő újraindításkor látszik."
+}
+
+main_ui() {
+  local sel id want_inst=() want_rem=() msg LOGF="$HOME/.cache/bluelight-apps.log"
+  mkdir -p "$HOME/.cache"; : > "$LOGF"
+  sel=$(ui_checklist) || exit 0
+  printf 'kijelölve: %s\n' "$sel" >> "$LOGF"
+  for id in "${IDS[@]}"; do
+    if grep -qw -- "$id" <<<"$sel"; then is_installed "$id" || want_inst+=("$id")
+    else is_installed "$id" && want_rem+=("$id"); fi
+  done
+  if (( ! ${#want_inst[@]} && ! ${#want_rem[@]} )); then
+    echo "Nincs változtatás."; read -rp "Enter a kilépéshez..." _; exit 0
+  fi
+  msg="Telepítés: ${want_inst[*]:-—}\nEltávolítás: ${want_rem[*]:-—}\n\nFolytassuk?"
+  dialog --yesno "$(printf "$msg")" 12 60 || exit 0
+  clear
+  printf 'telepítés: %s | eltávolítás: %s\n' "${want_inst[*]}" "${want_rem[*]}" >> "$LOGF"
+  local runner=()
+  (( EUID == 0 )) || runner=(sudo)
+  "${runner[@]}" /usr/local/bin/bluelight-apps --apply --user "${SUDO_USER:-$USER}" \
+      --install "${want_inst[*]}" --remove "${want_rem[*]}" 2>&1 | tee -a "$LOGF"
+  echo; echo "Kész. (Napló: $LOGF)"
+  read -rp "Enter a kilépéshez..." _
+}
+
+case ${1:-} in
+  --list)
+    for id in "${IDS[@]}"; do def "$id"; printf '%-14s %-10s %s\n' "$id" "$(is_installed "$id" && echo telepítve || echo -)" "$LABEL"; done ;;
+  --grub) grub_ui ;;
+  --grub-apply)
+    (( EUID == 0 )) || { echo "Root jog kell (pkexec/sudo)." >&2; exit 1; }
+    grub_apply "${2:-}" ;;
+  --apply)
+    shift; INSTALL=""; REMOVE=""
+    while (( $# )); do
+      case $1 in --user) I_USER=$2; shift ;; --install) INSTALL=$2; shift ;; --remove) REMOVE=$2; shift ;; esac
+      shift
+    done
+    export I_USER
+    (( EUID == 0 )) || { echo "Root jog kell (pkexec/sudo)." >&2; exit 1; }
+    apply ;;
+  *) main_ui ;;
+esac

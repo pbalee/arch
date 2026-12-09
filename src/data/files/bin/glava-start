@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# GLava indító: az aktuális kijelző geometriáját beírja az rc.glsl-be, majd elindítja a vizualizálót.
+mkdir -p "$HOME/.cache" "$HOME/.config/glava"
+exec >>"$HOME/.cache/glava-autostart.log" 2>&1
+echo "=== $(date) ==="
+command -v glava >/dev/null || { echo "glava nincs telepítve"; exit 1; }
+[[ -f $HOME/.config/glava/rc.glsl ]] || cp -rn /etc/xdg/glava/. "$HOME/.config/glava/"
+for _ in $(seq 1 40); do pgrep -x xfdesktop >/dev/null || pgrep -x gnome-shell >/dev/null || pgrep -x plasmashell >/dev/null; [[ $? -eq 0 ]] && break; sleep 1; done
+sleep 5
+g=$(xrandr --listmonitors 2>/dev/null | awk '/\*/ {print $3; exit}')
+[[ -n $g ]] || g=$(xrandr --listmonitors 2>/dev/null | awk 'NR==2 {print $3}')
+if [[ $g =~ ^([0-9]+)/[0-9]+x([0-9]+)/[0-9]+\+(-?[0-9]+)\+(-?[0-9]+)$ ]]; then
+rc="$HOME/.config/glava/rc.glsl"
+sed -i '/#request setgeometry/d' "$rc"
+printf '#request setgeometry %s %s %s %s\n' "${BASH_REMATCH[3]}" "${BASH_REMATCH[4]}" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" >> "$rc"
+echo "geometria: ${BASH_REMATCH[3]} ${BASH_REMATCH[4]} ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
+else
+echo "a kijelző geometriája nem állapítható meg ('$g')"
+fi
+exec glava --desktop

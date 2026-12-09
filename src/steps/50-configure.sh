@@ -1,0 +1,30 @@
+# shellcheck shell=bash
+configure_system() {
+  write_chroot_script
+  step "Chroot fázis 1"
+  pbar 46 "Chroot fázis 1: alapbeállítások, GRUB"
+  must mkdir -p /mnt/udev-host
+  mount --bind /run/udev /mnt/udev-host 2>/dev/null || true
+  run_logged env PROG_BASE=46 PROG_RANGE=14 PROG_K=6 PROG_ROWS=${PROG_ROWS:-} PROG_COLS=${PROG_COLS:-} arch-chroot /mnt /root/bluelight-chroot/main.sh phase1 || P1_FAIL=1
+  umount /mnt/udev-host 2>/dev/null || true
+  rmdir /mnt/udev-host 2>/dev/null || true
+
+  if [[ ${P1_FAIL:-0} == 1 ]]; then
+    warn "A fázis 1 hibával állt le (lásd fent / $LOG_FILE) – GRUB vagy alapbeállítás hiányos lehet."
+    prog_end
+    yn "Hiba" "A rendszerkonfiguráció hibát jelzett.\n\nMégis folytassam (felhasználó, jelszó, AUR)?" || { cp "$LOG_FILE" /mnt/var/log/arch-install.log 2>/dev/null; die "Megszakítva. Napló: $LOG_FILE"; }
+  fi
+
+  step "Jelszavak beállítása"
+  printf '%s:%s\n' root "$ROOTPW"        | arch-chroot /mnt chpasswd
+  printf '%s:%s\n' "$USERNAME_" "$USERPW" | arch-chroot /mnt chpasswd
+
+  step "Chroot fázis 2 (AUR, profilok, Képek)"
+  pbar 62 "Chroot fázis 2: AUR, témák, profilok"
+  run_logged env PROG_BASE=62 PROG_RANGE=36 PROG_K=16 PROG_ROWS=${PROG_ROWS:-} PROG_COLS=${PROG_COLS:-} arch-chroot /mnt /root/bluelight-chroot/main.sh phase2 || warn "A fázis 2 figyelmeztetéssel zárult (AUR/profil), lásd $LOG_FILE"
+
+  rm -f /mnt/root/install.env /mnt/root/bluelight-chroot/main.sh
+  cp "$LOG_FILE" /mnt/var/log/arch-install.log 2>/dev/null || true
+  [[ -s $WARN_FILE ]] && cat "$WARN_FILE" >> /mnt/var/log/arch-install-warnings.txt
+  return 0
+}

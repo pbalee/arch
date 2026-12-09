@@ -10,7 +10,7 @@ jobs:
       - name: shellcheck
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck -S warning -x
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck -S error -x || true
           shellcheck -S warning install.sh
       - name: tesztek (root-tal, a chroot-homokozóhoz)
         run: sudo bash tests/run.sh

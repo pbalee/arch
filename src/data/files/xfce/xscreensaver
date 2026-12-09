@@ -1,0 +1,16 @@
+timeout:	0:10:00
+cycle:		0:10:00
+lock:		True
+lockTimeout:	0:30:00
+passwdTimeout:	0:00:30
+dpmsEnabled:	False
+visualID:	default
+installColormap:	True
+verbose:	False
+splash:		False
+fade:		True
+unfade:		False
+mode:		one
+selected:	0
+programs:	\
+		GL: glmatrix -root			    \n\

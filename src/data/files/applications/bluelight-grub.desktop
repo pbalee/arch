@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GRUB téma váltása
+Comment=Rendszerindító menü téma: Blackice / Bunnyram / nincs
+Exec=bluelight-apps --grub
+Terminal=true
+Icon=preferences-desktop-theme
+Categories=System;Settings;

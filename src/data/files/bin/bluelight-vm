@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# bluelight-vm [név] [ISO-fájl]  –  Arch tesztgép: UEFI, 8 GB RAM, 6 vCPU, 80 GB virtio lemez, 3D gyorsítás, NAT internet
+set -euo pipefail
+NAME=${1:-arch-teszt}; ISO=${2:-}
+RAM=8192; CPUS=6; DISK=80; POOL=games-qemu
+export LIBVIRT_DEFAULT_URI=qemu:///system
+if [[ -d /Games ]]; then DIR=/Games/Virtual/QEMU; else DIR=$HOME/VMs; fi
+mkdir -p "$DIR"
+id -nG | grep -qw libvirt || { echo "Nem vagy a libvirt csoportban: jelentkezz ki és be, majd próbáld újra."; exit 1; }
+systemctl is-active --quiet libvirtd || sudo systemctl start libvirtd
+virsh net-info default 2>/dev/null | grep -q 'Active:.*yes' || virsh net-start default
+virsh pool-info "$POOL" >/dev/null 2>&1 || { virsh pool-define-as "$POOL" dir --target "$DIR"; virsh pool-autostart "$POOL"; }
+virsh pool-info "$POOL" | grep -q 'State:.*running' || virsh pool-start "$POOL"
+virsh dominfo "$NAME" >/dev/null 2>&1 && { echo "Már van '$NAME' nevű gép: virsh undefine $NAME --nvram --remove-all-storage"; exit 1; }
+if [[ -z $ISO ]]; then
+  ISO=$DIR/archlinux-x86_64.iso
+  [[ -s $ISO ]] || { echo "Arch ISO letöltése..."; curl -fL --retry 3 -o "$ISO" https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso; }
+fi
+chmod 644 "$ISO"
+OSI=archlinux; osinfo-query os short-id=$OSI >/dev/null 2>&1 || OSI=linux2022
+virt-install --name "$NAME" --memory "$RAM" --vcpus "$CPUS" --cpu host-passthrough \
+  --osinfo "$OSI" \
+  --boot uefi,firmware.feature0.name=enrolled-keys,firmware.feature0.enabled=no,firmware.feature1.name=secure-boot,firmware.feature1.enabled=no \
+  --disk pool=$POOL,size=$DISK,format=qcow2,bus=virtio \
+  --cdrom "$ISO" --network network=default,model=virtio \
+  --graphics spice,listen=none,gl.enable=yes --video virtio,accel3d=yes \
+  --sound ich9 --channel spicevmc --noautoconsole
+echo "Kész: '$NAME' elindult. Megnyitás: virt-manager --connect qemu:///system --show-domain-console $NAME"
+(virt-manager --connect qemu:///system --show-domain-console "$NAME" >/dev/null 2>&1 &) || true

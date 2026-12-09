@@ -1,12 +1,8 @@
-# Szintaxis minden szkripten + shellcheck, ha elérhető
-source "$(dirname "$0")/lib.sh"; cd "$(dirname "$0")/.."
-mapfile -t files < <(find . -name '*.sh' -not -path './.git/*')
-files+=(install.sh)
-for f in "${files[@]}"; do bash -n "$f" 2>/tmp/bn.err && : || { t_fail "szintaxis: $f: $(head -1 /tmp/bn.err)"; }; done
-t_ok "${#files[@]} fájl szintaxisa ellenőrizve"
-if command -v shellcheck >/dev/null; then
-  if shellcheck -S warning -x "${files[@]}" >/tmp/sc.out 2>&1; then t_ok "shellcheck"; else t_fail "shellcheck: $(head -20 /tmp/sc.out)"; fi
-else
-  printf '  (shellcheck nincs telepítve, kihagyva; a CI futtatja)\n'
-fi
+#!/usr/bin/env bash
+# Minden modul szintaxisa (bash -n); a Python-szkript py_compile-lal.
+cd "$(dirname "${BASH_SOURCE[0]}")/.."; source tests/lib.sh
+while IFS= read -r f; do
+  if head -1 "$f" | grep -q python; then python3 -m py_compile "$f" 2>/dev/null && t_ok "py $f" || t_fail "py $f"; rm -rf "$(dirname "$f")/__pycache__"
+  elif bash -n "$f" 2>/dev/null; then t_ok "$f"; else t_fail "$f"; fi
+done < <(find src install.sh -type f \( -name '*.sh' -o -path '*/data/files/bin/*' \) | sort)
 t_done

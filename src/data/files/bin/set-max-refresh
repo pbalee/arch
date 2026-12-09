@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""A monitorokat az aktuális felbontás legnagyobb elérhető frissítési frekvenciájára állítja (pl. 144 Hz).
+GNOME: Mutter DisplayConfig (D-Bus) | KDE: kscreen-doctor | egyéb (X11): xrandr. Minden belépéskor lefut;
+ha már a legnagyobb a frissítés, nem változtat. Napló: ~/.cache/set-max-refresh.log"""
+import json, os, re, subprocess, sys, time
+
+LOG = os.path.expanduser('~/.cache/set-max-refresh.log')
+
+def log(*a):
+    try:
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, 'a') as f:
+            f.write(time.strftime('%F %T ') + ' '.join(str(x) for x in a) + '\n')
+    except Exception:
+        pass
+
+def plan(monitors):
+    """GNOME: -> {connector: mode_id} csak ott, ahol van gyorsabb mód ugyanazon a felbontáson"""
+    out = {}
+    for spec, modes, _p in monitors:
+        cur = next((m for m in modes if m[6].get('is-current')), None)
+        if not cur:
+            continue
+        same = [m for m in modes if m[1] == cur[1] and m[2] == cur[2]]
+        best = max(same, key=lambda m: m[3])
+        if best[3] > cur[3] + 0.5:
+            out[spec[0]] = best[0]
+    return out
+
+def kde_plan(data):
+    """KDE (kscreen-doctor -j): -> [(kimenet, mód-azonosító)]"""
+    res = []
+    for o in data.get('outputs', []):
+        if not o.get('enabled'):
+            continue
+        modes = o.get('modes', [])
+        cur = next((m for m in modes if m.get('id') == o.get('currentModeId')), None)
+        if not cur:
+            continue
+        same = [m for m in modes if m.get('size') == cur.get('size')]
+        best = max(same, key=lambda m: m.get('refreshRate', 0))
+        if best.get('refreshRate', 0) > cur.get('refreshRate', 0) + 0.5:
+            res.append((o['name'], best['id']))
+    return res
+
+def gnome():
+    from gi.repository import Gio, GLib
+    proxy = None
+    for _ in range(30):
+        try:
+            bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            proxy = Gio.DBusProxy.new_sync(bus, Gio.DBusProxyFlags.NONE, None,
+                'org.gnome.Mutter.DisplayConfig', '/org/gnome/Mutter/DisplayConfig',
+                'org.gnome.Mutter.DisplayConfig', None)
+            serial, monitors, logicals, _props = proxy.call_sync(
+                'GetCurrentState', None, Gio.DBusCallFlags.NONE, -1, None).unpack()
+            if monitors:
+                break
+        except Exception as e:
+            log('GNOME: várakozás a Mutterre:', e)
+        time.sleep(2)
+    else:
+        log('GNOME: a Mutter nem érhető el'); return 1
+    for spec, modes, _p in monitors:
+        log('monitor', spec[0], 'módok:', sorted({round(m[3], 1) for m in modes}, reverse=True)[:8])
+    choice = plan(monitors)
+    log('terv:', choice)
+    if not choice:
+        return 0
+    cur_mode = {s[0]: next((mo[0] for mo in ms if mo[6].get('is-current')), '') for s, ms, _ in monitors}
+    lms = [(lm[0], lm[1], lm[2], lm[3], lm[4],
+            [(m[0], choice.get(m[0], cur_mode.get(m[0], '')), {}) for m in lm[5]], {}) for lm in logicals]
+    arg = GLib.Variant('(uua(iiduba(ssa{sv}))a{sv})', (serial, 2, lms, {}))
+    proxy.call_sync('ApplyMonitorsConfig', arg, Gio.DBusCallFlags.NONE, -1, None)
+    log('beállítva')
+    return 0
+
+def kde():
+    for _ in range(15):
+        r = subprocess.run(['kscreen-doctor', '-j'], capture_output=True, text=True)
+        try:
+            data = json.loads(r.stdout)
+            if data.get('outputs'):
+                break
+        except Exception:
+            pass
+        time.sleep(2)
+    else:
+        log('KDE: a kscreen-doctor nem ad kimenetet'); return 1
+    todo = kde_plan(data)
+    log('KDE terv:', todo)
+    for name, mid in todo:
+        subprocess.run(['kscreen-doctor', f'output.{name}.mode.{mid}'])
+    return 0
+
+def xrandr():
+    txt = subprocess.run(['xrandr'], capture_output=True, text=True).stdout
+    out = None; block = {}
+    for line in txt.splitlines():
+        m = re.match(r'^(\S+) connected', line)
+        if m:
+            out = m.group(1); block[out] = []; continue
+        if out and re.match(r'^\s+\d+x\d+', line):
+            block[out].append(line.split())
+        elif line and not line[0].isspace():
+            out = None
+    for o, rows in block.items():
+        cur = None
+        for r in rows:
+            for tok in r[1:]:
+                if '*' in tok:
+                    cur = (r[0], float(re.sub(r'[^0-9.]', '', tok)))
+        if not cur:
+            continue
+        best = max(((float(re.sub(r'[^0-9.]', '', t)), r[0]) for r in rows if r[0] == cur[0] for t in r[1:]
+                    if re.sub(r'[^0-9.]', '', t)), default=None)
+        log('xrandr', o, 'jelenlegi', cur, 'legjobb', best)
+        if best and best[0] > cur[1] + 0.5:
+            subprocess.run(['xrandr', '--output', o, '--mode', cur[0], '--rate', str(best[0])])
+    return 0
+
+if __name__ == '__main__':
+    try:
+        de = os.environ.get('XDG_CURRENT_DESKTOP', '')
+        if 'GNOME' in de:
+            rc = gnome()
+        elif 'KDE' in de and os.environ.get('XDG_SESSION_TYPE') == 'wayland':
+            rc = kde()
+        else:
+            rc = xrandr()
+        sys.exit(rc)
+    except Exception as e:
+        log('HIBA:', repr(e))
+        sys.exit(0)

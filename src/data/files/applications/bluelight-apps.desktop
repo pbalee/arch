@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bluelight alkalmazások
+Comment=Alkalmazások telepítése és eltávolítása (pipálós lista)
+Exec=bluelight-apps
+Terminal=true
+Icon=system-software-install
+Categories=System;Settings;PackageManager;

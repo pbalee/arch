@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Legnagyobb képfrissítés
+Exec=/usr/local/bin/set-max-refresh
+OnlyShowIn=GNOME;XFCE;KDE;
+NoDisplay=true

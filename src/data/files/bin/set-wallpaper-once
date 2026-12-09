@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+img=$1
+mkdir -p "$HOME/.cache"; exec >>"$HOME/.cache/set-wallpaper.log" 2>&1
+for _ in $(seq 1 40); do pgrep -x xfdesktop >/dev/null && break; sleep 1; done
+sleep 4
+mapfile -t props < <(xfconf-query -c xfce4-desktop -l | grep '/last-image$')
+for m in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
+  props+=("/backdrop/screen0/monitor${m}/workspace0/last-image")
+done
+for p in "${props[@]}"; do
+  xfconf-query -c xfce4-desktop -p "$p" -n -t string -s "$img"
+  xfconf-query -c xfce4-desktop -p "${p%last-image}image-style" -n -t int -s 5
+done
+xfdesktop --reload 2>/dev/null
+rm -f "$HOME/.config/autostart/set-wallpaper-once.desktop"

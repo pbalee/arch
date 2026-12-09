@@ -1,5 +1,0 @@
-# title: Virtuális gépek: VirtualBox
-# help: VirtualBox + dkms host-modulok
-# default: on
-virtualbox
-virtualbox-host-dkms

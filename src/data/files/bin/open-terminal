@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Super+T: az első elérhető terminál
+for t in kgx gnome-terminal xfce4-terminal konsole xterm; do
+  command -v "$t" >/dev/null 2>&1 && exec "$t" "$@"
+done
