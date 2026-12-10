@@ -45,5 +45,6 @@ phase2() {
   has terep2 && install_terep2
   has solidcraft && install_solidcraft
   has wxscreensaver && install_wxscreensaver
+  has flipclock && install_flipclock
   fix_home_owner
 }

@@ -11,6 +11,16 @@ install_wxscreensaver() {
   builder_down
 }
 
+# Flip óra: lapozós óra képernyőkímélő hack (wxscreensaver / xscreensaver) és önálló program – a saját GitHub-tárolóból, makepkg-gal
+install_flipclock() {
+  local AURENV='export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60;'
+  say "Flip óra (GitHub, makepkg)"
+  builder_up
+  runuser -l builder -c "$AURENV rm -rf /tmp/flipclock-hack && cd /tmp && timeout 180 git clone --depth 1 https://github.com/${I_GH_USER}/flipclock-hack.git && cd flipclock-hack && makepkg -si --noconfirm" \
+    || warn "A Flip óra telepítése nem sikerült."
+  builder_down
+}
+
 # Godot Android-exporthoz: SDK-csomagok (platform, build-tools, NDK, CMake), licencek, debug keystore, szerkesztő-beállítások
 godot_android_setup() {
   local h="/home/$I_USER" jdk=/usr/lib/jvm/java-17-openjdk sdk=/opt/android-sdk sm v f ks

@@ -70,6 +70,7 @@ apply() {
     done
     # wxscreensaver: csomagként települt
     [[ $id == wxscreensaver ]] && pacman -Qq wxscreensaver >/dev/null 2>&1 && rem+=(wxscreensaver)
+    [[ $id == flipclock ]] && pacman -Qq flipclock-hack >/dev/null 2>&1 && rem+=(flipclock-hack)
     if (( ${#rem[@]} )); then
       run pacman -Rns --noconfirm "${rem[@]}" 2>/dev/null || {
         for p in "${rem[@]}"; do run pacman -Rns --noconfirm "$p" >/dev/null 2>&1 || warn "Nem távolítható el (más csomag igényli): $p"; done; }
