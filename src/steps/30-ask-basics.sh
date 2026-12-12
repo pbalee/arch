@@ -30,14 +30,18 @@ ask_software() {
 
   # Kernelparaméterek: csak akkor kérdezünk, ha van mit felajánlani (ismert gép, vagy a live rendszert is paraméterrel indítottad)
   if [[ -n ${KPARAMS:-} ]]; then
-    local kp_txt="Ezek a paraméterek kerülnek a telepített rendszer GRUB-jába (GRUB_CMDLINE_LINUX_DEFAULT).\n"
-    [[ -n ${KPARAM_QUIRK:-} ]] && kp_txt+="\nIsmert gép (${DMI_PRODUCT}): $KPARAM_QUIRK – ez kell a működő grafikához.\n"
-    kp_txt+="\nA telepítő indításakor megadott gépspecifikus paramétereket is átvettem.\nÁtírhatod, vagy törölheted (üres = nincs extra paraméter)."
+    local kp_txt="A telepített rendszer GRUB-jába kerülnek."
+    [[ -n ${KPARAM_QUIRK:-} ]] && kp_txt+="\nIsmert gép: ${DMI_PRODUCT} -> $KPARAM_QUIRK"
+    kp_txt+="\nÁtírható, üres = nincs extra paraméter. (nomodeset: biztos kép, gyorsítás nélkül)"
+    local kp_new
     while true; do
-      KPARAMS=$(ask "Kernelparaméterek" "$kp_txt" "$KPARAMS") || cancel
+      # ha az ablak nem nyílik meg (pl. túl kicsi a képernyő), a felajánlott paraméterekkel megyünk tovább
+      kp_new=$(ask "Kernelparaméterek" "$kp_txt" "$KPARAMS") || { echo "kparams: dialog hiba, marad: $KPARAMS" >> "$LOG_FILE"; break; }
+      KPARAMS=$kp_new
       kparams_valid "$KPARAMS" && break
       msg "Hibás paraméter" "Csak betű, szám, szóköz és a . , = : / + - _ jelek lehetnek benne."
     done
+    kparams_valid "$KPARAMS" || KPARAMS=${KPARAM_QUIRK:-}
     local -a kp_arr; read -ra kp_arr <<<"$KPARAMS"; KPARAMS="${kp_arr[*]}"   # szóközök rendbetétele
   fi
 

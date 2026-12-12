@@ -50,7 +50,11 @@ set_console() {
     if   (( w >= 3000 )); then CONSOLE_FONT=ter-132b
     elif (( w >= 1900 )); then CONSOLE_FONT=ter-128b
     elif (( w >= 1500 )); then CONSOLE_FONT=ter-124b
+    elif (( w < 1024 ));  then CONSOLE_FONT=ter-116b   # kis felbontás (pl. 800x600): a párbeszédablakok férjenek ki
     fi
+  else
+    # Nincs grafikus framebuffer (BIOS mód + nomodeset: 80x25-ös szöveges VGA) – a 22 pontos betű 18 sorra zsugorítaná a képernyőt
+    CONSOLE_FONT=ter-116b
   fi
   setfont "$CONSOLE_FONT" 2>/dev/null || setfont lat2-16 2>/dev/null || true
   loadkeys "$KEYMAP" 2>/dev/null || true

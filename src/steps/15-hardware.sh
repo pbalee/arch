@@ -18,15 +18,14 @@ kparams_from_cmdline() {   # <cmdline>
   printf '%s' "${out[*]}"
 }
 
-# Gépspecifikus javítás + átvett paraméterek, ismétlés nélkül.
-# Ha a gépre van ismert javítás, a nomodeset nem kell (a javítás épp azt teszi feleslegessé).
+# Gépspecifikus javítás + átvett paraméterek, ismétlés nélkül. A nomodeset is marad, ha a live rendszert azzal indítottad
+# (az új kernellel nem biztos, hogy a gépspecifikus javítás egymagában elég) – a kérdésnél törölhető.
 kparams_merge() {   # <gépspecifikus> <átvett>
   local -a a b out=(); local p
   local -A seen=()
   read -ra a <<<"$1"; read -ra b <<<"$2"
   for p in "${a[@]}" "${b[@]}"; do
     [[ -n ${seen[$p]:-} ]] && continue
-    [[ $p == nomodeset && ${#a[@]} -gt 0 ]] && continue
     seen[$p]=1; out+=("$p")
   done
   printf '%s' "${out[*]}"

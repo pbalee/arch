@@ -12,7 +12,7 @@ assert_eq "$(kparams_from_cmdline 'acpi_backlight=vendor pci=noacpi intel_iommu=
           "acpi_backlight=vendor pci=noacpi intel_iommu=off processor.ignore_ppc=1" "cmdline: acpi_*/pci/iommu/processor"
 
 # --- összefésülés ---
-assert_eq "$(kparams_merge 'acpi=noirq' 'nomodeset acpi=noirq')" "acpi=noirq" "ismert gépnél a nomodeset kimarad, nincs ismétlés"
+assert_eq "$(kparams_merge 'acpi=noirq' 'nomodeset acpi=noirq')" "acpi=noirq nomodeset" "nincs ismétlés, a nomodeset marad"
 assert_eq "$(kparams_merge '' 'nomodeset')" "nomodeset" "ismeretlen gépnél a nomodeset megmarad"
 assert_eq "$(kparams_merge '' '')" "" "üres + üres = üres"
 assert_eq "${KPARAM_QUIRKS[Latitude E5410]}" "acpi=noirq" "quirk-tábla: Latitude E5410"
