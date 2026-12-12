@@ -22,11 +22,24 @@ ask_software() {
       kde   "KDE Plasma - testreszabható" \
       none  "Nincs  - csak konzolos rendszer") || cancel
 
-  GPU=$(menu "Videókártya" "Milyen grafikus kártya van a gépben?" \
+  GPU=$(menu_def "Videókártya" "Milyen grafikus kártya van a gépben?\n(Felismerve: ${GPU_DETECTED:-other} – ez van kijelölve.)" "${GPU_DETECTED:-other}" \
       other  "Egyéb / alap (nincs extra driver)" \
       nvidia "NVIDIA (nvidia-open, RTX 20xx / GTX 16xx és újabb)" \
       amd    "AMD (mesa + vulkan-radeon)" \
       intel  "Intel (mesa + vulkan-intel + media driver)") || cancel
+
+  # Kernelparaméterek: csak akkor kérdezünk, ha van mit felajánlani (ismert gép, vagy a live rendszert is paraméterrel indítottad)
+  if [[ -n ${KPARAMS:-} ]]; then
+    local kp_txt="Ezek a paraméterek kerülnek a telepített rendszer GRUB-jába (GRUB_CMDLINE_LINUX_DEFAULT).\n"
+    [[ -n ${KPARAM_QUIRK:-} ]] && kp_txt+="\nIsmert gép (${DMI_PRODUCT}): $KPARAM_QUIRK – ez kell a működő grafikához.\n"
+    kp_txt+="\nA telepítő indításakor megadott gépspecifikus paramétereket is átvettem.\nÁtírhatod, vagy törölheted (üres = nincs extra paraméter)."
+    while true; do
+      KPARAMS=$(ask "Kernelparaméterek" "$kp_txt" "$KPARAMS") || cancel
+      kparams_valid "$KPARAMS" && break
+      msg "Hibás paraméter" "Csak betű, szám, szóköz és a . , = : / + - _ jelek lehetnek benne."
+    done
+    local -a kp_arr; read -ra kp_arr <<<"$KPARAMS"; KPARAMS="${kp_arr[*]}"   # szóközök rendbetétele
+  fi
 
   GRUBTHEME=$(menu "GRUB téma" "Melyik GRUB témát használjuk?" \
       blackice    "Blackice (a saját GitHub-repódból)" \

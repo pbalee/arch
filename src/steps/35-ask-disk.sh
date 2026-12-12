@@ -16,6 +16,10 @@ ask_disk() {
     keephome) ask_disk_keephome ;;
     *)        ask_disk_existing ;;
   esac
+
+  # BIOS-os GRUB: erre a lemezre kerül (új / keephome: a céllemez; meglévő partícióknál a boot partíció lemeze)
+  if [[ -n $TARGET ]]; then GRUB_DISK=$TARGET
+  else GRUB_DISK=/dev/$(lsblk -no PKNAME "$ESP_PART" 2>/dev/null | head -n1); fi
 }
 
 ask_disk_new() {
@@ -139,7 +143,11 @@ ask_disk_keephome() {
 
 ask_disk_existing() {
   msg "Meglévő partíciók" "Válaszd ki a partíciókat. A meglévő /home adatait is itt döntheted el."
-  ESP_PART=$(pick_part "EFI (boot) partíció" "Melyik az EFI System Partition (FAT32)?") || cancel
+  if [[ $BOOTMODE == bios ]]; then
+    ESP_PART=$(pick_part "Boot partíció" "BIOS (legacy) mód: melyik legyen a /boot partíció (FAT32)?\n(Ha később UEFI-ből is indítanád, ugyanez lesz az EFI partíció.)") || cancel
+  else
+    ESP_PART=$(pick_part "EFI (boot) partíció" "Melyik az EFI System Partition (FAT32)?") || cancel
+  fi
   USED_PARTS+=("$ESP_PART")
   local esp_fs; esp_fs=$(blkid -s TYPE -o value "$ESP_PART" 2>/dev/null || true)
   if [[ $esp_fs == vfat ]]; then
@@ -169,6 +177,14 @@ ask_disk_existing() {
   if yn "Swap" "Használjunk swap partíciót?"; then
     SWAP_PART=$(pick_part "Swap partíció" "Melyik partíció legyen a swap?") || cancel
     USED_PARTS+=("$SWAP_PART"); USE_SWAP=1
+  fi
+
+  # BIOS mód GPT lemezen: kell hely a BIOS boot partíciónak (a lemez eleji résben)
+  if [[ $BOOTMODE == bios ]]; then
+    local bdisk; bdisk=/dev/$(lsblk -no PKNAME "$ESP_PART" 2>/dev/null | head -n1)
+    if is_gpt "$bdisk" && ! has_bios_boot "$bdisk" && ! disk_bios_gap "$bdisk" >/dev/null; then
+      ynn "BIOS boot" "A(z) $bdisk GPT lemez, és nincs az elején hely BIOS boot partíciónak.\nA BIOS-os GRUB telepítése így valószínűleg NEM fog sikerülni.\n\nMegoldás: indítsd a telepítőt UEFI módban, vagy válaszd az ÚJ partíciós tábla módot.\n\nMégis folytatod?" || cancel
+    fi
   fi
 
   local esp_mb; esp_mb=$(( $(blockdev --getsize64 "$ESP_PART") / 1048576 ))
@@ -204,6 +220,13 @@ confirm_all() {
   s+="Felhasználó:    $USERNAME_\n"
   s+="Asztali:        $DE     Videókártya: $GPU\n"
   s+="Rendszerindító téma (GRUB): $GRUBTHEME\n"
+  if [[ $BOOTMODE == bios ]]; then
+    s+="Rendszerindítás: BIOS (legacy), GRUB a(z) $GRUB_DISK lemezre$( ((FORMAT_ESP)) && echo ' + UEFI tartalék' )\n"
+  else
+    s+="Rendszerindítás: UEFI\n"
+  fi
+  [[ -n ${KPARAMS:-} ]] && s+="Kernelparaméterek: $KPARAMS\n"
+  (( ${WIFI_WL:-0} )) && s+="Wifi: Broadcom (broadcom-wl-dkms driver)\n"
   [[ $DE == kde ]] && s+="KDE kinézet:    $KDELOOK\n"
   s+="\nTELEPÍTENDŐ EXTRÁK:\n"
   if [[ -n $EXTRAS ]]; then

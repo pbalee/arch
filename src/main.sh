@@ -31,6 +31,7 @@ main() {
   banner
   read -r _
   preflight
+  detect_hardware
   set_console   # a terminus-font ekkor már biztosan fent van
   ask_basics
   ask_software

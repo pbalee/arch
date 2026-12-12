@@ -53,9 +53,13 @@ build_package_list() {
   case $GPU in
     nvidia) PKGS+=(nvidia-open nvidia-settings nvidia-utils lib32-nvidia-utils opencl-nvidia libva-nvidia-driver) ;;
     amd)    PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon libva-mesa-driver) ;;
-    intel)  PKGS+=(mesa lib32-mesa intel-media-driver vulkan-intel lib32-vulkan-intel) ;;
+    # intel-media-driver: Broadwell és újabb; libva-intel-driver: a régebbi (pl. Arrandale/Sandy Bridge) videógyorsítás
+    intel)  PKGS+=(mesa lib32-mesa intel-media-driver libva-intel-driver vulkan-intel lib32-vulkan-intel) ;;
     other)  has gaming && PKGS+=(mesa lib32-mesa vulkan-swrast lib32-vulkan-swrast) ;;
   esac
+
+  # Broadcom wifi, ami a wl driverrel megy (a linux-headers az alapcsomagokban van)
+  (( ${WIFI_WL:-0} )) && PKGS+=(broadcom-wl-dkms)
 
   # ---- Választható csoportok ----
   # Az extrák csomagjai az extras.conf-ból; a környezet-/GPU-függő kivételek alább

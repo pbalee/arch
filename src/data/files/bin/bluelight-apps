@@ -133,7 +133,8 @@ grub_apply() {
     fi
     mkdir -p "$grub_dir/themes"; rm -rf "$grub_dir/themes/$name"; cp -r "$ex/$name" "$grub_dir/themes/$name"; rm -rf "$tmp"
     setv GRUB_THEME "\"$grub_dir/themes/$name/theme.txt\""
-    setv GRUB_GFXMODE '"1920x1080,auto"'
+    # a telepítő a kijelzőhöz igazította a felbontást (pl. 1280x800-as laptop) – azt nem írjuk felül
+    grep -qE '^GRUB_GFXMODE="?[0-9]+x[0-9]+' /etc/default/grub || setv GRUB_GFXMODE '"1920x1080,auto"'
     setv GRUB_GFXPAYLOAD_LINUX keep
     sed -i -E 's|^(GRUB_TERMINAL(_OUTPUT)?=.*console.*)|#\1|' /etc/default/grub
   fi

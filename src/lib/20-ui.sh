@@ -5,6 +5,7 @@ yn()   { d --title "$1" --yesno "$2" 0 0; }
 ynn()  { d --title "$1" --defaultno --yesno "$2" 0 0; }
 msg()  { d --title "$1" --msgbox "$2" 0 0; }
 menu() { local t=$1 q=$2; shift 2; d --title "$t" --menu "$q" 0 0 0 "$@"; }
+menu_def() { local t=$1 q=$2 def=$3; shift 3; d --title "$t" --default-item "$def" --menu "$q" 0 0 0 "$@"; }
 ask()  { d --title "$1" --inputbox "$2" 0 70 "${3:-}"; }
 
 ask_int() {
@@ -39,7 +40,7 @@ banner() {
     "B L U E L I G H T   ::   A R C H   I N S T A L L E R"
     "[ Customized by pbalee ]"
     ""
-    "Arch Linux Automata Telepítő  |  Blackice / Bunnyram GRUB  |  UEFI"
+    "Arch Linux Automata Telepítő  |  Blackice / Bunnyram GRUB  |  UEFI / BIOS"
     "${SCRIPT_VERSION}  ·  ${SCRIPT_DATE}"
     ""
     "Nyomj Entert a folytatáshoz..."

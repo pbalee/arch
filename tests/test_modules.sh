@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A host- és chroot-modulok betöltése után minden várt függvény létezik; nincs duplikált definíció.
 cd "$(dirname "${BASH_SOURCE[0]}")/.."; source tests/lib.sh
-host="step pbar prog_init prog_end ok warn die must run_logged cancel d yn ynn msg menu ask ask_int ask_password banner tune_pacman preflight set_console ask_basics ask_software ask_disk confirm_all prepare_disks build_package_list filter_packages install_base write_chroot_script configure_system finish usb_notice main"
+host="step pbar detect_hardware ensure_bios_boot menu_def prog_init prog_end ok warn die must run_logged cancel d yn ynn msg menu ask ask_int ask_password banner tune_pacman preflight set_console ask_basics ask_software ask_disk confirm_all prepare_disks build_package_list filter_packages install_base write_chroot_script configure_system finish usb_notice main"
 chr="has need_aur pbar prog_tick say warn add_aliases fix_home_owner dl_pic phase1 phase2 aur_build install_gnome_look install_kde_look xfce_user_setup gnome_setup firefox_addons qbittorrent_setup glava_setup"
 lib="builder_up builder_down aur_install install_wxscreensaver setup_kvm setup_printer hplin_dummy put_file"
 lib=${lib/hplin_dummy/hplip_state_sync}

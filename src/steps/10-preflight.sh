@@ -15,7 +15,6 @@ tune_pacman() {
 # ------------------------------------------------------- előkészítés --------
 preflight() {
   [[ $EUID -eq 0 ]] || die "Rootként futtasd!"
-  [[ -d /sys/firmware/efi ]] || die "A gép nem UEFI módban indult."
   command -v pacstrap >/dev/null || die "Ez a szkript az Arch Linux telepítő ISO-ról fut."
 
   step "Hálózat ellenőrzése"

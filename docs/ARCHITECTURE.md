@@ -8,13 +8,14 @@ install.sh                 indító: letölti a repót (BL_REF / BL_SHA256), fut
 src/main.sh                főfolyamat (a régi main()), set -uo pipefail (szándékosan nincs -e)
 src/config.sh              szabadon átírható beállítások (régi fejléc)
 src/lib/                   alapsegédek (00-core: színek, pbar, must…) és dialog-burkolók (20-ui)
-src/steps/                 host oldali lépések: preflight, lemez, kérdések, csomaglista, base,
+src/steps/                 host oldali lépések: preflight, 15-hardware (UEFI/BIOS, GPU, wifi, gépspecifikus
+                           kernelparaméterek, BIOS boot partíció), lemez, kérdések, csomaglista, base,
                            47-chroot-prep (install.env + fájlok a célra), 50-configure, 60-finish
 src/chroot/                a célrendszerben futó modulok; main.sh tölti be őket (phase1/phase2)
 src/data/files/            szó szerinti fájlok (konfigok, szkriptek, .desktop) – put_file másolja
   lib/bluelight/           a célon: lib.sh + parts/ (AUR, extrák, KVM, nyomtató)
   bin/bluelight-apps       utólagos telepítő/eltávolító, GRUB-téma váltó
-tests/                     szintaxis, modul-paritás, chroot-előkészítés
+tests/                     szintaxis, modul-paritás, chroot-előkészítés, hardverfelismerés
 ```
 
 A célrendszerre kerül: `/usr/local/lib/bluelight/`, `/usr/local/share/bluelight/files/`,

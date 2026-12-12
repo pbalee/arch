@@ -151,11 +151,27 @@ EOF
   if [[ $I_GPU == nvidia ]] && ! grep -q 'nvidia-drm.modeset' /etc/default/grub; then
     sed -i 's|^\(GRUB_CMDLINE_LINUX_DEFAULT="[^"]*\)"|\1 nvidia-drm.modeset=1 nvidia-drm.fbdev=1"|' /etc/default/grub
   fi
+  # Gépspecifikus kernelparaméterek (pl. régi Dell Latitude E5410: acpi=noirq) – amelyik még nincs benne
+  if [[ -n ${I_KPARAMS:-} ]]; then
+    local -a kps; local kp cur
+    read -ra kps <<<"$I_KPARAMS"
+    for kp in "${kps[@]}"; do
+      cur=$(sed -n 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"$/\1/p' /etc/default/grub)
+      [[ " $cur " == *" $kp "* ]] && continue
+      sed -i "s|^\(GRUB_CMDLINE_LINUX_DEFAULT=\"[^\"]*\)\"|\1 $kp\"|" /etc/default/grub
+    done
+    say "Kernelparaméterek: $(sed -n 's/^GRUB_CMDLINE_LINUX_DEFAULT=//p' /etc/default/grub)"
+  fi
+  # nomodeset mellett a kernel a GRUB által beállított képernyőmódot használja tovább: legyen az a natív felbontás
+  if [[ " ${I_KPARAMS:-} " == *" nomodeset "* ]]; then
+    setvar GRUB_GFXMODE "\"${I_GFXMODE:-auto}\""
+    setvar GRUB_GFXPAYLOAD_LINUX keep
+  fi
 
   mkdir -p "$grub_dir/themes"
   grub_theme_on() {   # <téma-mappa neve>
     setvar GRUB_THEME "\"$grub_dir/themes/$1/theme.txt\""
-    setvar GRUB_GFXMODE "\"1920x1080,auto\""
+    setvar GRUB_GFXMODE "\"${I_GFXMODE:-1920x1080,auto}\""   # a kijelzőhöz igazítva (Full HD felett 1920x1080)
     setvar GRUB_GFXPAYLOAD_LINUX keep
     sed -i -E 's|^(GRUB_TERMINAL(_OUTPUT)?=.*console.*)|#\1|' /etc/default/grub
   }
@@ -181,18 +197,30 @@ EOF
     *) say "GRUB téma nélkül" ;;
   esac
 
-  say "GRUB telepítése (UEFI)"
   mkdir -p /run/udev
   [[ -d /udev-host ]] && mount --bind /udev-host /run/udev
   local ok_grub=0
-  # 1) rendes NVRAM-bejegyzéssel
-  if grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --recheck; then ok_grub=1
-  else warn "grub-install (NVRAM-bejegyzéssel) nem sikerült."; fi
-  # 2) fallback útvonal (EFI/BOOT/BOOTX64.EFI): új ESP-nél, vagy ha az 1) elhasalt.
-  #    Meglévő (pl. Windows-os) ESP-n NEM írjuk felül a közös fallback fájlt.
-  if [[ $I_ESP_FORMATTED == 1 || $ok_grub == 0 ]]; then
-    grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --removable --recheck && ok_grub=1 \
-      || warn "grub-install --removable sem sikerült."
+  if [[ ${I_BOOTMODE:-uefi} == bios ]]; then
+    say "GRUB telepítése (BIOS / legacy): $I_GRUB_DISK"
+    if grub-install --target=i386-pc --recheck "$I_GRUB_DISK"; then ok_grub=1
+    else warn "grub-install (BIOS) nem sikerült a(z) $I_GRUB_DISK lemezre."; fi
+    # Tartalék: új EFI partíciónál UEFI-ből is induljon (fallback útvonal, NVRAM nélkül) – ha a gépet később átállítod
+    if [[ $I_ESP_FORMATTED == 1 ]]; then
+      grub-install --target=x86_64-efi --efi-directory="$I_ESP" --removable --no-nvram --recheck \
+        || warn "Az UEFI-s tartalék GRUB nem települt (BIOS módban ez nem gond)."
+    fi
+  else
+    say "GRUB telepítése (UEFI)"
+    # 1) rendes NVRAM-bejegyzéssel
+    if grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --recheck; then ok_grub=1
+    else warn "grub-install (NVRAM-bejegyzéssel) nem sikerült."; fi
+    # 2) fallback útvonal (EFI/BOOT/BOOTX64.EFI): új ESP-nél, vagy ha az 1) elhasalt.
+    #    Meglévő (pl. Windows-os) ESP-n NEM írjuk felül a közös fallback fájlt.
+    #    (Egyes régi gépek – pl. Dell Latitude E-sorozat – elfelejtik az NVRAM-bejegyzést; a fallback útvonalat így is megtalálják.)
+    if [[ $I_ESP_FORMATTED == 1 || $ok_grub == 0 ]]; then
+      grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --removable --recheck && ok_grub=1 \
+        || warn "grub-install --removable sem sikerült."
+    fi
   fi
   grub-mkconfig -o "$grub_dir/grub.cfg"
   mountpoint -q /run/udev && umount /run/udev

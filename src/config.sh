@@ -24,3 +24,9 @@ GAMES_UUID="9471a888-07ec-45ed-b516-eb6aa1513a64"   # ext4, /Games
 DOWNLOAD_UUID="7460557760554152"                    # ntfs, /Download
 
 BACKTITLE="Arch Linux Telepítő  ::  BLUELIGHT SYSTEM"
+
+# Gépspecifikus kernelparaméterek: DMI terméknév (/sys/class/dmi/id/product_name) -> paraméterek.
+# A telepítő felismeri a gépet, és ezeket ajánlja fel (a kérdésnél átírhatók).
+declare -gA KPARAM_QUIRKS=(
+  ["Latitude E5410"]="acpi=noirq"   # Arrandale/Ironlake: az ACPI IRQ-kiosztással az i915 betöltésekor lefagy (nomodeset helyett)
+)

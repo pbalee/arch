@@ -55,6 +55,12 @@ prepare_disks() {
     for dev in "$ESP_PART" "$ROOT_PART" ${SWAP_PART:+"$SWAP_PART"}; do wipefs -af "$dev" >/dev/null 2>&1 || true; done
   fi
 
+  # BIOS (legacy) mód: GPT lemezen a GRUB-nak BIOS boot partíció kell (a lemez eleji résbe, semmit nem mozgat)
+  if [[ $BOOTMODE == bios ]]; then
+    step "BIOS boot partíció ellenőrzése: $GRUB_DISK"
+    ensure_bios_boot "$GRUB_DISK"
+  fi
+
   step "Formázás"
   (( FORMAT_ESP )) && must mkfs.fat -F32 -n EFI "$ESP_PART"
   mkfs_any "$ROOT_FS" "$ROOT_PART" root

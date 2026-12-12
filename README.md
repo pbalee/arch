@@ -1,6 +1,6 @@
 # Bluelight Arch telepítő
 
-Moduláris, tesztelhető, párbeszédes (dialog) Arch Linux telepítő UEFI-s gépekre.
+Moduláris, tesztelhető, párbeszédes (dialog) Arch Linux telepítő UEFI-s és régi, BIOS-os (legacy) gépekre.
 Az Arch telepítő ISO-ról indítva fut, a teljes folyamat 6–8 perc.
 
 > Ez a **második generációs** telepítő. A régi, egy fájlos változat (v3.50) a
@@ -62,3 +62,9 @@ Licenc: lásd a tároló beállításait.
 
 
 > **v0.2.0:** a telepítő a régi, bevált `arch-install` v3.50 moduláris újraírása (azonos funkciók és kinézet). Lásd `docs/ARCHITECTURE.md`.
+
+> **v0.4.0 – régi gépek:** BIOS (legacy) módú telepítés is (GPT lemezen automatikus BIOS boot partícióval, új EFI partíciónál UEFI-s
+> tartalékkal); hardverfelismerés (videókártya előre kijelölve, Broadcom wifi → `broadcom-wl-dkms`, régi Intelhez `libva-intel-driver`);
+> gépspecifikus kernelparaméterek (pl. **Dell Latitude E5410 → `acpi=noirq`**, nomodeset nélkül, natív felbontással), a live rendszer
+> indításakor megadott paraméterek átvétele; a GRUB felbontása a kijelzőhöz igazodik (Full HD felett marad 1920x1080).
+> Új gép felvétele: `src/config.sh` → `KPARAM_QUIRKS`.
