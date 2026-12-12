@@ -36,9 +36,11 @@ fi
 
 [[ $EUID -eq 0 ]] || { echo "Rootként futtasd: sudo bluelight-autoupdate" >&2; exit 1; }
 
-# Értesítés minden bejelentkezett grafikus felhasználónak (és megjelöljük náluk látottnak)
+# Értesítés minden bejelentkezett grafikus felhasználónak (és megjelöljük náluk látottnak).
+# A "folyamatban" értesítés azonosítóját megjegyezzük: a végeredmény azt cseréli le (egy értesítés marad).
+declare -A NID=()
 notify_users() {   # <sürgősség> <cím> <szöveg> [jelölés: 1 = látottnak jelöl]
-  local s u uid disp t; local -A done_u=()
+  local s u uid disp t id rep; local -A done_u=()
   command -v loginctl >/dev/null || return 0
   while read -r s; do
     t=$(loginctl show-session "$s" -p Type --value 2>/dev/null)
@@ -48,8 +50,12 @@ notify_users() {   # <sürgősség> <cím> <szöveg> [jelölés: 1 = látottnak 
     done_u[$u]=1
     uid=$(id -u "$u") || continue
     disp=$(loginctl show-session "$s" -p Display --value 2>/dev/null)
-    command -v notify-send >/dev/null && runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-      DISPLAY="${disp:-:0}" notify-send -a "Rendszerfrissítés" -u "$1" -i "$ICON" "$2" "$3" 2>/dev/null
+    rep=(); [[ -n ${NID[$u]:-} ]] && rep=(-r "${NID[$u]}")
+    if command -v notify-send >/dev/null; then
+      id=$(runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" DISPLAY="${disp:-:0}" \
+             notify-send -p "${rep[@]}" -a "Rendszerfrissítés" -u "$1" -i "$ICON" "$2" "$3" 2>/dev/null)
+      [[ $id =~ ^[0-9]+$ ]] && NID[$u]=$id
+    fi
     [[ ${4:-0} == 1 ]] && runuser -u "$u" -- sh -c "mkdir -p \"\$HOME/.cache\" && touch \"\$HOME/$SEEN_REL\"" 2>/dev/null
   done < <(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}')
   return 0
@@ -96,6 +102,20 @@ if [[ -e /var/lib/pacman/db.lck ]]; then
 fi
 
 notify_users low "Rendszerfrissítés folyamatban" "A háttérben frissül a rendszer. Nyugodtan dolgozhatsz tovább; kikapcsolni csak a végén tudod."
+
+# btrfs gyökérnél pillanatkép a frissítés előtt (az utolsó 3 marad; visszaállítás kézzel: /.snapshots/autoupdate-*)
+snapshot() {
+  [[ $(findmnt -no FSTYPE / 2>/dev/null) == btrfs ]] || return 0
+  command -v btrfs >/dev/null || return 0
+  local d=/.snapshots old
+  mkdir -p "$d"
+  if btrfs subvolume snapshot -r / "$d/autoupdate-$(date +%F_%H%M)"; then
+    while read -r old; do btrfs subvolume delete "$old"; done < <(ls -1d "$d"/autoupdate-* 2>/dev/null | sort | head -n -3)
+  else
+    echo "pillanatkép: nem sikerült (a frissítés ettől még lefut)"
+  fi
+}
+snapshot
 
 ok=1
 # előbb a kulcstartó (hosszabb kihagyás után e nélkül elakadhat a frissítés)

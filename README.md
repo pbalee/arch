@@ -23,38 +23,27 @@ BL_REF=v0.1.0 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0
 
 Ellenőrzőösszeggel (a letöltött csomag SHA256-ja; eltérésnél leáll): `BL_SHA256=<hash>` – az indító kiírja a kapott hash-t.
 
-## Mit tud most (v0.1)
+## Mit tud
 
 - KDE Plasma / GNOME / XFCE / csak parancssor, NVIDIA / AMD / Intel driver (automatikus felismerés)
-- A teljes lemez telepítése: EFI + gyökér (ext4 / btrfs / xfs), GRUB + os-prober
-- Pipálós extrák: LibreOffice, játékok (Steam…), VirtualBox, QEMU/KVM, Flatpak, Samba, média, videó, FreeCAD, fejlesztés, Ollama
+- Új lemez, meglévő /home megtartása, vagy kézzel választott partíciók; ext4 / btrfs / xfs; GRUB + os-prober, témákkal
+- UEFI és régi, BIOS-os (legacy) gépek; gépspecifikus kernelparaméterek (pl. Dell Latitude E5410)
+- Pipálós extrák: LibreOffice, játékok (Steam…), VirtualBox, QEMU/KVM, Flatpak, Samba (Windows-hálózat), média, videó, FreeCAD,
+  fejlesztés, Ollama, nyomtató, automatikus heti frissítés – utólag is: `bluelight-apps`
 - Tűzfal (ufw), zram, sudo (root zárolva), magyar nyelv/billentyűzet alapból
-- Felügyelet nélküli mód és próba mód
 
-Ami a régi telepítőben megvolt, de itt még nincs (meglévő partíciók, /home megtartása, AUR-os programok, nyomtató, kinézetek, GRUB témák, bluelight-apps): [docs/PORTING.md](docs/PORTING.md).
 
 ## Fejlesztés
 
 ```bash
 bash tests/run.sh                                   # tesztek (lemez/internet nélkül)
-BL_PASSWORD=x bash src/main.sh --config docs/example.conf --unattended --dry-run   # a teljes folyamat próbája
 ```
 
 Szerkezet és elvek: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-### Felügyelet nélküli telepítés (pl. virtuális gépes tesztelés)
-
-```bash
-cp docs/example.conf my.conf        # szerkeszd: DISK, USERNAME ...
-BL_PASSWORD='titok' bash src/main.sh --config my.conf --unattended
-```
-
-A `WIPE_CONFIRM=yes` kötelező: ez a lemez törlésének kifejezett megerősítése.
-
 ## Biztonság
 
-- A konfigfájlt nem futtatjuk, csak soronként olvassuk (nem hajthat végre kódot).
-- A jelszó SHA-512 hash-ként él a memóriában; a chroot-környezetfájl a telepítés végén törlődik.
+- A chroot-környezetfájl (install.env) a telepítés végén törlődik.
 - Az ISO-t tartalmazó lemezre soha nem telepít; törlés előtt megerősítést kér.
 - `curl | bash` kockázat csökkentése: rögzített kiadás (`BL_REF`) és `BL_SHA256`.
 
@@ -75,3 +64,9 @@ Licenc: lásd a tároló beállításait.
 > napló: `/var/log/bluelight-autoupdate.log`. Alapból kikapcsolva; nem IT-s felhasználók gépére ajánlott.
 > **v0.5.1:** asztali értesítés a frissítés elején és végén (kész / új kernel – újraindítás / hiba); ha éjjel futott, a következő
 > bejelentkezéskor jelenik meg (egyszer).
+
+> **v0.6.0 – Windows-hálózat és csiszolás:** Samba: a `Nyilvános` mappa megosztva (`\\gépnév\Nyilvános`), jobb klikkes
+> megosztás a fájlkezelőben (Thunar / Nautilus / Dolphin), Windows 10/11 hálózati felfedezés (`wsdd`) + tűzfalportok; a hálózati
+> belépés a telepítéskor megadott felhasználónévvel és jelszóval. XFCE: Super+T terminál, Super+E saját mappa, Super+D asztal
+> (mint GNOME alatt). Automatikus frissítés: egyetlen értesítés (a „kész” felváltja a „folyamatban”-t); btrfs gyökérnél
+> frissítés előtti pillanatkép (`/.snapshots/autoupdate-*`, az utolsó 3 marad).

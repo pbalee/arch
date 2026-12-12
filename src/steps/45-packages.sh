@@ -68,6 +68,7 @@ build_package_list() {
     cat_flag "$xid" host && has "$xid" && read -ra _x <<<"$(cat_pac "$xid")" && PKGS+=("${_x[@]}")
   done
   has ollama && [[ $GPU == nvidia ]] && PKGS+=(ollama-cuda)
+  has samba && [[ $DE == kde ]] && PKGS+=(kdenetwork-filesharing)
   [[ $DE == xfce ]] && has screensaver && PKGS+=(xscreensaver)
   if [[ $DE == xfce && $DARKTHEME == arc ]]; then
     PKGS+=(arc-gtk-theme)

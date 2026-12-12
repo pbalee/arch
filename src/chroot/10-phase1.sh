@@ -51,6 +51,14 @@ EOF
   if has samba; then
     mkdir -p /etc/samba
     put_file samba/smb.conf /etc/samba/smb.conf
+    # Alapmegosztás: a felhasználó Nyilvános mappája (csak a saját felhasználónevével/jelszavával érhető el);
+    # a mappa a felhasználó létrehozása után készül el (lent)
+    printf '\n[Nyilvános]\n   comment = %s nyilvános mappája\n   path = /home/%s/Nyilvános\n   valid users = %s\n   read only = no\n   browseable = yes\n' \
+      "$I_USER" "$I_USER" "$I_USER" >> /etc/samba/smb.conf
+    # Jobb klikkes megosztás (usershare): sambashare csoport + mappa
+    getent group sambashare >/dev/null || groupadd -r sambashare
+    mkdir -p /var/lib/samba/usershares
+    chgrp sambashare /var/lib/samba/usershares && chmod 1770 /var/lib/samba/usershares
   fi
 
   say "Takarítószkript és aliasok"
@@ -67,7 +75,7 @@ EOF
   echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
   chmod 440 /etc/sudoers.d/10-wheel
   local groups="" g
-  for g in wheel storage power input video audio optical libvirt vboxusers uucp lp scanner; do
+  for g in wheel storage power input video audio optical libvirt vboxusers uucp lp scanner sambashare; do
     getent group "$g" >/dev/null && groups+="${groups:+,}$g"
   done
   # Meglévő /home esetén a régi tulajdonos UID/GID-jét használjuk, hogy a fájlok "sajátok" maradjanak
@@ -81,6 +89,10 @@ EOF
   useradd -m "${uid_opt[@]}" -G "$groups" -s /bin/bash "$I_USER" || warn "Useradd figyelmeztetés."
   cp -rn /etc/skel/. "/home/$I_USER/" 2>/dev/null
   add_aliases "/home/$I_USER/.bashrc"
+  if has samba; then
+    mkdir -p "/home/$I_USER/Nyilvános"
+    chown "$I_USER:" "/home/$I_USER/Nyilvános"
+  fi
   fix_home_owner
 
   say "Szolgáltatások engedélyezése"
@@ -94,7 +106,7 @@ EOF
 --sort rate
 EOF
   systemctl enable NetworkManager bluetooth fstrim.timer paccache.timer systemd-timesyncd reflector.timer
-  has samba && systemctl enable smb nmb
+  has samba && { systemctl enable smb nmb; systemctl enable wsdd 2>/dev/null || warn "A wsdd (Windows-felfedezés) nem engedélyezhető."; }
   has kvm && setup_kvm
   has printer && setup_printer
   # Tűzfal (ufw): bejövő tiltva, kimenő engedve; Samba portjai nyitva, ha be van pipálva
@@ -102,6 +114,8 @@ EOF
     sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
     if has samba && [[ -f /etc/ufw/user.rules ]]; then
       sed -i '/^### END RULES ###/i -A ufw-user-input -p tcp -m multiport --dports 139,445 -j ACCEPT\n-A ufw-user-input -p udp -m multiport --dports 137,138 -j ACCEPT' /etc/ufw/user.rules
+      # wsdd (Windows 10/11 hálózati felfedezés): 3702/udp (WS-Discovery), 5357/tcp (eszközleírás)
+      sed -i '/^### END RULES ###/i -A ufw-user-input -p udp --dport 3702 -j ACCEPT\n-A ufw-user-input -p tcp --dport 5357 -j ACCEPT' /etc/ufw/user.rules
     fi
     sed -i '/^### END RULES ###/i -A ufw-user-input -p tcp --dport 45682 -j ACCEPT\n-A ufw-user-input -p udp --dport 45682 -j ACCEPT' /etc/ufw/user.rules
     systemctl enable ufw || warn "Az ufw tűzfal engedélyezése nem sikerült."

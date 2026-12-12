@@ -18,6 +18,11 @@ configure_system() {
   step "Jelszavak beállítása"
   printf '%s:%s\n' root "$ROOTPW"        | arch-chroot /mnt chpasswd
   printf '%s:%s\n' "$USERNAME_" "$USERPW" | arch-chroot /mnt chpasswd
+  # Samba: a hálózati belépés ugyanazzal a felhasználónévvel/jelszóval (Windows-ról: \\gépnév\Nyilvános)
+  if has samba; then
+    printf '%s\n%s\n' "$USERPW" "$USERPW" | arch-chroot /mnt smbpasswd -a -s "$USERNAME_" >/dev/null 2>&1 \
+      && ok "Samba-jelszó beállítva ($USERNAME_)." || warn "A Samba-jelszó beállítása nem sikerült – utólag: sudo smbpasswd -a $USERNAME_"
+  fi
 
   step "Chroot fázis 2 (AUR, profilok, Képek)"
   pbar 62 "Chroot fázis 2: AUR, témák, profilok"

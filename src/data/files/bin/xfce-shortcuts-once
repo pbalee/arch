@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# XFCE, első bejelentkezés: GNOME-szerű gyorsbillentyűk (Super+T terminál, Super+E saját mappa, Super+D asztal).
+# Amit a felhasználó (vagy a visszatöltött profil) már beállított, azt nem írja felül. Lefutás után törli magát az autostartból.
+mkdir -p "$HOME/.cache"; exec >>"$HOME/.cache/xfce-shortcuts.log" 2>&1
+for _ in $(seq 1 40); do pgrep -x xfsettingsd >/dev/null && break; sleep 1; done
+sleep 2
+setkey() {   # <property> <érték>
+  xfconf-query -c xfce4-keyboard-shortcuts -p "$1" >/dev/null 2>&1 \
+    || xfconf-query -c xfce4-keyboard-shortcuts -p "$1" -n -t string -s "$2"
+}
+setkey '/commands/custom/<Super>t' open-terminal
+setkey '/commands/custom/<Super>e' thunar
+setkey '/xfwm4/custom/<Super>d' show_desktop_key
+rm -f "$HOME/.config/autostart/xfce-shortcuts-once.desktop"

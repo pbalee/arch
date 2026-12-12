@@ -7,6 +7,9 @@ aur_build() {
     cat_flag "$xid" host && has "$xid" && read -ra _x <<<"$(cat_aur "$xid")" && pkgs+=("${_x[@]}")
   done
   has glava && [[ $I_DE == xfce ]] && pkgs+=(ksuperkey)
+  # Samba: jobb klikkes mappamegosztás a fájlkezelőben (KDE-n a kdenetwork-filesharing a hivatalos tárolóból jön)
+  has samba && [[ $I_DE == xfce ]] && pkgs+=(thunar-shares-plugin)
+  has samba && [[ $I_DE == gnome ]] && pkgs+=(nautilus-share)
   # GNOME: Rewaita (téma-színezés) + modern ikontéma
   [[ $I_DE == gnome ]] && pkgs+=(rewaita)
   aur_install "${pkgs[@]}"

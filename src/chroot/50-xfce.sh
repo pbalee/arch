@@ -108,6 +108,21 @@ EOF
     fi
   fi
 
+  # Gyorsbillentyűk (mint GNOME alatt): Super+T terminál, Super+E saját mappa, Super+D asztal – első belépéskor, xfconf-fal
+  put_file bin/open-terminal /usr/local/bin/open-terminal
+  chmod +x /usr/local/bin/open-terminal
+  put_file bin/xfce-shortcuts-once "$h/.local/bin/xfce-shortcuts-once"
+  chmod +x "$h/.local/bin/xfce-shortcuts-once"
+  autostart xfce-shortcuts-once <<EOF
+[Desktop Entry]
+Type=Application
+Name=Gyorsbillentyűk beállítása (egyszeri)
+Exec=$h/.local/bin/xfce-shortcuts-once
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+EOF
+
   # Sötét téma: GTK + ablakkeret + ikonok + Qt/Kvantum (új home-nál a profil régi beállítását is felülírja)
   if [[ -n $GTK_THEME ]]; then
     if [[ $I_HOME_NEW == 1 || ! -e $xml/xsettings.xml ]]; then
