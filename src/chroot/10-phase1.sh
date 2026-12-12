@@ -109,15 +109,16 @@ EOF
   has samba && { systemctl enable smb nmb; systemctl enable wsdd 2>/dev/null || warn "A wsdd (Windows-felfedezés) nem engedélyezhető."; }
   has kvm && setup_kvm
   has printer && setup_printer
-  # Tűzfal (ufw): bejövő tiltva, kimenő engedve; Samba portjai nyitva, ha be van pipálva
-  if [[ -f /etc/ufw/ufw.conf ]]; then
+  # Tűzfal (ufw): bejövő tiltva, kimenő engedve. A szabályok "ufw allow"-val kerülnek be (így a "ufw status" is mutatja őket);
+  # ez MÉG a bekapcsolás (ENABLED=yes) előtt fut: kikapcsolt ufw-nél csak a szabályfájlokat írja, a chrootban is működik.
+  if [[ -f /etc/ufw/ufw.conf ]] && command -v ufw >/dev/null; then
+    local r
+    local -a rules=("45682/tcp" "45682/udp")                    # qBittorrent
+    has samba && rules+=("137:138/udp" "139,445/tcp" "3702/udp" "5357/tcp")   # Samba + wsdd (Windows-felfedezés)
+    for r in "${rules[@]}"; do
+      ufw allow "$r" >/dev/null 2>&1 || warn "Tűzfalszabály nem vehető fel: $r"
+    done
     sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
-    if has samba && [[ -f /etc/ufw/user.rules ]]; then
-      sed -i '/^### END RULES ###/i -A ufw-user-input -p tcp -m multiport --dports 139,445 -j ACCEPT\n-A ufw-user-input -p udp -m multiport --dports 137,138 -j ACCEPT' /etc/ufw/user.rules
-      # wsdd (Windows 10/11 hálózati felfedezés): 3702/udp (WS-Discovery), 5357/tcp (eszközleírás)
-      sed -i '/^### END RULES ###/i -A ufw-user-input -p udp --dport 3702 -j ACCEPT\n-A ufw-user-input -p tcp --dport 5357 -j ACCEPT' /etc/ufw/user.rules
-    fi
-    sed -i '/^### END RULES ###/i -A ufw-user-input -p tcp --dport 45682 -j ACCEPT\n-A ufw-user-input -p udp --dport 45682 -j ACCEPT' /etc/ufw/user.rules
     systemctl enable ufw || warn "Az ufw tűzfal engedélyezése nem sikerült."
   fi
   # zram: tömörített swap a memóriában (a lemezes swap mellett, magasabb prioritással)
