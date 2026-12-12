@@ -66,7 +66,7 @@ Licenc: lásd a tároló beállításait.
 > bejelentkezéskor jelenik meg (egyszer).
 
 > **v0.6.0 – Windows-hálózat és csiszolás:** Samba: a `Nyilvános` mappa megosztva (`\\gépnév\Nyilvános`), jobb klikkes
-> megosztás a fájlkezelőben (Thunar / Nautilus / Dolphin), Windows 10/11 hálózati felfedezés (`wsdd`) + tűzfalportok; a hálózati
+> megosztás a fájlkezelőben (Thunar / Nautilus / Dolphin), Windows 10/11 hálózati felfedezés (`wsdd`) + tűzfalportok (csak a helyi hálózatok felől: 192.168/16, 10/8, 172.16/12, fe80::/10, fd00::/8); a hálózati
 > belépés a telepítéskor megadott felhasználónévvel és jelszóval. XFCE: Super+T terminál, Super+E saját mappa, Super+D asztal
 > (mint GNOME alatt). Automatikus frissítés: egyetlen értesítés (a „kész” felváltja a „folyamatban”-t); btrfs gyökérnél
 > frissítés előtti pillanatkép (`/.snapshots/autoupdate-*`, az utolsó 3 marad).

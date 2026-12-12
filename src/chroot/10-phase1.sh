@@ -112,12 +112,20 @@ EOF
   # Tűzfal (ufw): bejövő tiltva, kimenő engedve. A szabályok "ufw allow"-val kerülnek be (így a "ufw status" is mutatja őket);
   # ez MÉG a bekapcsolás (ENABLED=yes) előtt fut: kikapcsolt ufw-nél csak a szabályfájlokat írja, a chrootban is működik.
   if [[ -f /etc/ufw/ufw.conf ]] && command -v ufw >/dev/null; then
-    local r
-    local -a rules=("45682/tcp" "45682/udp")                    # qBittorrent
-    has samba && rules+=("137:138/udp" "139,445/tcp" "3702/udp" "5357/tcp")   # Samba + wsdd (Windows-felfedezés)
-    for r in "${rules[@]}"; do
+    local r net
+    # qBittorrent: bárhonnan (a torrent-partnerek az internetről jönnek)
+    for r in 45682/tcp 45682/udp; do
       ufw allow "$r" >/dev/null 2>&1 || warn "Tűzfalszabály nem vehető fel: $r"
     done
+    # Samba + wsdd: CSAK a helyi hálózatokból (otthoni/céges magáncímek + helyi IPv6) – az internet felől zárva marad
+    if has samba; then
+      for net in "${LAN_NETS[@]}"; do
+        for r in "139,445 tcp" "137:138 udp" "3702 udp" "5357 tcp"; do
+          ufw allow from "$net" to any port "${r% *}" proto "${r#* }" >/dev/null 2>&1 \
+            || warn "Tűzfalszabály nem vehető fel: $net ${r% *}/${r#* }"
+        done
+      done
+    fi
     sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
     systemctl enable ufw || warn "Az ufw tűzfal engedélyezése nem sikerült."
   fi
