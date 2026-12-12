@@ -1,18 +1,75 @@
 #!/usr/bin/env bash
 # bluelight-autoupdate – felügyelet nélküli rendszerfrissítés (a bluelight-autoupdate.timer hetente indítja).
-# Napló: /var/log/bluelight-autoupdate.log   Kézi futtatás: sudo bluelight-autoupdate
+#   sudo bluelight-autoupdate          frissítés (napló: /var/log/bluelight-autoupdate.log)
+#   bluelight-autoupdate --notify      (felhasználóként, bejelentkezéskor) az utolsó, még nem látott eredmény kiírása értesítésben
 # Óvatos: csak hálózattal és töltőn (vagy elég akkuval) fut; a pacman zárolását tiszteletben tartja;
 # ha a frissítés kézi beavatkozást kérne, a pacman alapértelmezett "nem" válasza miatt nem csinál semmit (a napló jelzi).
 set -u
 LOG=/var/log/bluelight-autoupdate.log
-STATUS=/var/lib/bluelight/autoupdate-status
+STATUS=${BL_AU_STATUS:-/var/lib/bluelight/autoupdate-status}   # a tesztek felülírhatják
+SEEN_REL=.cache/bluelight-autoupdate-seen          # a felhasználó home-jában: mikor látta utoljára az eredményt
+ICON=system-software-update
+
+# Értesítés szövege az állapotsorból ("dátum idő üzenet"); kihagyott futásról nem szólunk
+msg_for() {   # <állapot-üzenet>  ->  "sürgősség|cím|szöveg", vagy üres
+  case $1 in
+    rendben*újraindítás*) echo "normal|Rendszerfrissítés kész|A gép naprakész. Új rendszermag települt: a következő újraindításkor lép életbe." ;;
+    rendben*)             echo "normal|Rendszerfrissítés kész|A gép naprakész." ;;
+    HIBA*)                echo "critical|A rendszerfrissítés nem sikerült|Kérj segítséget a gép karbantartójától. (Napló: $LOG)" ;;
+  esac
+}
+
+# ---------- felhasználói mód: bejelentkezéskor ----------
+if [[ ${1:-} == --notify ]]; then
+  [[ -r $STATUS ]] || exit 0
+  seen="$HOME/$SEEN_REL"
+  [[ -e $seen && ! $STATUS -nt $seen ]] && exit 0
+  sleep 20   # a bejelentkezés után az értesítéskezelőnek is el kell indulnia
+  m=$(msg_for "$(cut -d' ' -f3- "$STATUS")")
+  if [[ -n $m ]] && command -v notify-send >/dev/null; then
+    IFS='|' read -r urg title body <<<"$m"
+    notify-send -a "Rendszerfrissítés" -u "$urg" -i "$ICON" "$title" "$body"
+  fi
+  mkdir -p "$(dirname "$seen")" && touch "$seen"
+  exit 0
+fi
+
+[[ $EUID -eq 0 ]] || { echo "Rootként futtasd: sudo bluelight-autoupdate" >&2; exit 1; }
+
+# Értesítés minden bejelentkezett grafikus felhasználónak (és megjelöljük náluk látottnak)
+notify_users() {   # <sürgősség> <cím> <szöveg> [jelölés: 1 = látottnak jelöl]
+  local s u uid disp t; local -A done_u=()
+  command -v loginctl >/dev/null || return 0
+  while read -r s; do
+    t=$(loginctl show-session "$s" -p Type --value 2>/dev/null)
+    [[ $t == x11 || $t == wayland ]] || continue
+    u=$(loginctl show-session "$s" -p Name --value 2>/dev/null)
+    [[ -n $u && -z ${done_u[$u]:-} ]] || continue
+    done_u[$u]=1
+    uid=$(id -u "$u") || continue
+    disp=$(loginctl show-session "$s" -p Display --value 2>/dev/null)
+    command -v notify-send >/dev/null && runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+      DISPLAY="${disp:-:0}" notify-send -a "Rendszerfrissítés" -u "$1" -i "$ICON" "$2" "$3" 2>/dev/null
+    [[ ${4:-0} == 1 ]] && runuser -u "$u" -- sh -c "mkdir -p \"\$HOME/.cache\" && touch \"\$HOME/$SEEN_REL\"" 2>/dev/null
+  done < <(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}')
+  return 0
+}
+
 mkdir -p "$(dirname "$STATUS")"
 # a napló ne nőjön a végtelenségig
 [[ -f $LOG ]] && (( $(stat -c %s "$LOG") > 1048576 )) && mv -f "$LOG" "$LOG.1"
 exec >>"$LOG" 2>&1
 echo "===== $(date '+%F %T') ====="
 
-status() { printf '%s %s\n' "$(date '+%F %T')" "$1" > "$STATUS"; echo "$1"; }
+# állapot rögzítése + értesítés (a kihagyott futásról nem szólunk)
+status() {
+  local m urg title body
+  printf '%s %s\n' "$(date '+%F %T')" "$1" > "$STATUS"; echo "$1"
+  m=$(msg_for "$1")
+  [[ -n $m ]] || return 0
+  IFS='|' read -r urg title body <<<"$m"
+  notify_users "$urg" "$title" "$body" 1
+}
 
 # Akku: ha nincs töltőn és 30% alatt van, most kihagyjuk (a következő indításnál/héten újra próbálja)
 on_ac=1 cap=100
@@ -37,6 +94,8 @@ if [[ -e /var/lib/pacman/db.lck ]]; then
   if pgrep -x pacman >/dev/null; then status "kihagyva: másik pacman fut"; exit 0; fi
   rm -f /var/lib/pacman/db.lck   # beragadt zárolás (pl. áramszünet után)
 fi
+
+notify_users low "Rendszerfrissítés folyamatban" "A háttérben frissül a rendszer. Nyugodtan dolgozhatsz tovább; kikapcsolni csak a végén tudod."
 
 ok=1
 # előbb a kulcstartó (hosszabb kihagyás után e nélkül elakadhat a frissítés)

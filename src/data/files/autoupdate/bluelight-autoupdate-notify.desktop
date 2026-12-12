@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Rendszerfrissítés – értesítés
+Comment=Az automatikus rendszerfrissítés eredményének kiírása bejelentkezéskor
+Exec=/usr/local/bin/bluelight-autoupdate --notify
+Icon=system-software-update
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

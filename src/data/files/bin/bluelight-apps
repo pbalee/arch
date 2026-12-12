@@ -50,7 +50,7 @@ is_installed() {
 
 # ---------- gyökér-munkamenet: telepítés / eltávolítás ----------
 apply() {
-  local id p inst=() rem=() keep='linux-headers ffmpeg dosfstools'
+  local id p inst=() rem=() keep='linux-headers ffmpeg dosfstools libnotify'
   SELECTED="$INSTALL"          # a lib has() függvénye ezt nézi (pl. devtools)
   for id in $INSTALL; do
     def "$id" || continue

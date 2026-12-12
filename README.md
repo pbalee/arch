@@ -73,3 +73,5 @@ Licenc: lásd a tároló beállításait.
 > (hetente)”. Egy systemd időzítő hetente egyszer csendben lefuttatja a `pacman -Syu`-t (előtte a kulcstartót) és a Flatpak-frissítést –
 > csak hálózattal és töltőn (vagy 30% feletti akkuval), leállítás közben nem szakad félbe. Állapot: `/var/lib/bluelight/autoupdate-status`,
 > napló: `/var/log/bluelight-autoupdate.log`. Alapból kikapcsolva; nem IT-s felhasználók gépére ajánlott.
+> **v0.5.1:** asztali értesítés a frissítés elején és végén (kész / új kernel – újraindítás / hiba); ha éjjel futott, a következő
+> bejelentkezéskor jelenik meg (egyszer).
