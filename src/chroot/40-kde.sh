@@ -26,7 +26,7 @@ install_kde_look() {
     mkdir -p /usr/share/sddm/themes /etc/sddm.conf.d
     cp -r "${SRC_DIR_LAST}/sddm/6.0/Windows11-Endless" /usr/share/sddm/themes/ 2>/dev/null \
       && printf '[Theme]\nCurrent=Windows11-Endless\n' > /etc/sddm.conf.d/10-theme.conf
-    rm -rf "$SRC_DIR_LAST"
+    rm -rf "${SRC_DIR_LAST:-/nonexistent}"
     [[ -d /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.Windows11-Endless ]] \
       || warn "Az Endless téma fájljai nem kerültek a /usr/share/plasma alá."
   else
