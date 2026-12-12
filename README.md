@@ -65,6 +65,6 @@ Licenc: lásd a tároló beállításait.
 
 > **v0.4.0 – régi gépek:** BIOS (legacy) módú telepítés is (GPT lemezen automatikus BIOS boot partícióval, új EFI partíciónál UEFI-s
 > tartalékkal); hardverfelismerés (videókártya előre kijelölve, Broadcom wifi → `broadcom-wl-dkms`, régi Intelhez `libva-intel-driver`);
-> gépspecifikus kernelparaméterek (pl. **Dell Latitude E5410 → `acpi=noirq`**, nomodeset nélkül, natív felbontással), a live rendszer
+> gépspecifikus kernelparaméterek (pl. **Dell Latitude E5410 → `nomodeset`**, a GRUB-ból natív 1280x800-as felbontással), a live rendszer
 > indításakor megadott paraméterek átvétele; a GRUB felbontása a kijelzőhöz igazodik (Full HD felett marad 1920x1080).
 > Új gép felvétele: `src/config.sh` → `KPARAM_QUIRKS`.

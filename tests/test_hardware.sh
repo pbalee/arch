@@ -15,7 +15,7 @@ assert_eq "$(kparams_from_cmdline 'acpi_backlight=vendor pci=noacpi intel_iommu=
 assert_eq "$(kparams_merge 'acpi=noirq' 'nomodeset acpi=noirq')" "acpi=noirq nomodeset" "nincs ismétlés, a nomodeset marad"
 assert_eq "$(kparams_merge '' 'nomodeset')" "nomodeset" "ismeretlen gépnél a nomodeset megmarad"
 assert_eq "$(kparams_merge '' '')" "" "üres + üres = üres"
-assert_eq "${KPARAM_QUIRKS[Latitude E5410]}" "acpi=noirq" "quirk-tábla: Latitude E5410"
+assert_eq "${KPARAM_QUIRKS[Latitude E5410]}" "nomodeset" "quirk-tábla: Latitude E5410"
 
 # --- érvényesség ---
 kparams_valid "acpi=noirq i915.enable_psr=0" && t_ok "érvényes paraméterek" || t_fail "érvényes paraméterek"

@@ -28,5 +28,7 @@ BACKTITLE="Arch Linux Telepítő  ::  BLUELIGHT SYSTEM"
 # Gépspecifikus kernelparaméterek: DMI terméknév (/sys/class/dmi/id/product_name) -> paraméterek.
 # A telepítő felismeri a gépet, és ezeket ajánlja fel (a kérdésnél átírhatók).
 declare -gA KPARAM_QUIRKS=(
-  ["Latitude E5410"]="acpi=noirq"   # Arrandale/Ironlake: az ACPI IRQ-kiosztással az i915 betöltésekor lefagy (nomodeset helyett)
+  # Arrandale/Ironlake: az új kernelekkel (7.x) az i915 betöltésekor lefagy. Az acpi=noirq csak a régi (5.10) kernelen
+  # segített, ezért marad a nomodeset (1280x800 a GRUB-ból, szoftveres rajzolás). Kipróbálva: 2026-12, kernel 7.3.
+  ["Latitude E5410"]="nomodeset"
 )
