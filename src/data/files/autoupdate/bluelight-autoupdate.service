@@ -1,0 +1,12 @@
+[Unit]
+Description=Bluelight: felügyelet nélküli rendszerfrissítés
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# leállítás/alvás ne szakítsa félbe a frissítést
+ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep --who=bluelight-autoupdate --why="Rendszerfrissítés folyamatban" /usr/local/bin/bluelight-autoupdate
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

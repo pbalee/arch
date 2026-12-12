@@ -46,5 +46,6 @@ phase2() {
   has solidcraft && install_solidcraft
   has wxscreensaver && install_wxscreensaver
   has flipclock && install_flipclock
+  has autoupdate && setup_autoupdate
   fix_home_owner
 }

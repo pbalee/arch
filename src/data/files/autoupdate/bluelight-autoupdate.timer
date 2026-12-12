@@ -1,0 +1,11 @@
+[Unit]
+Description=Bluelight: hetente egyszer rendszerfrissítés
+
+[Timer]
+OnCalendar=weekly
+# ha a gép a tervezett időpontban ki volt kapcsolva, a következő indítás után pótolja (kis késleltetéssel)
+Persistent=true
+RandomizedDelaySec=20min
+
+[Install]
+WantedBy=timers.target

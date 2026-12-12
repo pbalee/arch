@@ -68,3 +68,8 @@ Licenc: lásd a tároló beállításait.
 > gépspecifikus kernelparaméterek (pl. **Dell Latitude E5410 → `nomodeset`**, a GRUB-ból natív 1280x800-as felbontással), a live rendszer
 > indításakor megadott paraméterek átvétele; a GRUB felbontása a kijelzőhöz igazodik (Full HD felett marad 1920x1080).
 > Új gép felvétele: `src/config.sh` → `KPARAM_QUIRKS`.
+
+> **v0.5.0 – automatikus frissítés:** új, választható extra (telepítőben és a bluelight-apps-ban is): „Automatikus frissítés
+> (hetente)”. Egy systemd időzítő hetente egyszer csendben lefuttatja a `pacman -Syu`-t (előtte a kulcstartót) és a Flatpak-frissítést –
+> csak hálózattal és töltőn (vagy 30% feletti akkuval), leállítás közben nem szakad félbe. Állapot: `/var/lib/bluelight/autoupdate-status`,
+> napló: `/var/log/bluelight-autoupdate.log`. Alapból kikapcsolva; nem IT-s felhasználók gépére ajánlott.

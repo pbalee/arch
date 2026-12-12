@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# bluelight-autoupdate – felügyelet nélküli rendszerfrissítés (a bluelight-autoupdate.timer hetente indítja).
+# Napló: /var/log/bluelight-autoupdate.log   Kézi futtatás: sudo bluelight-autoupdate
+# Óvatos: csak hálózattal és töltőn (vagy elég akkuval) fut; a pacman zárolását tiszteletben tartja;
+# ha a frissítés kézi beavatkozást kérne, a pacman alapértelmezett "nem" válasza miatt nem csinál semmit (a napló jelzi).
+set -u
+LOG=/var/log/bluelight-autoupdate.log
+STATUS=/var/lib/bluelight/autoupdate-status
+mkdir -p "$(dirname "$STATUS")"
+# a napló ne nőjön a végtelenségig
+[[ -f $LOG ]] && (( $(stat -c %s "$LOG") > 1048576 )) && mv -f "$LOG" "$LOG.1"
+exec >>"$LOG" 2>&1
+echo "===== $(date '+%F %T') ====="
+
+status() { printf '%s %s\n' "$(date '+%F %T')" "$1" > "$STATUS"; echo "$1"; }
+
+# Akku: ha nincs töltőn és 30% alatt van, most kihagyjuk (a következő indításnál/héten újra próbálja)
+on_ac=1 cap=100
+for ps in /sys/class/power_supply/*; do
+  [[ -r $ps/type ]] || continue
+  case $(<"$ps/type") in
+    Mains)   [[ $(<"$ps/online") == 1 ]] && on_ac=1 || on_ac=0 ;;
+    Battery) [[ -r $ps/capacity ]] && cap=$(<"$ps/capacity") ;;
+  esac
+done
+if (( on_ac == 0 && cap < 30 )); then status "kihagyva: akkuról fut, ${cap}%"; exit 0; fi
+
+# Hálózat: induláskor még nem biztos, hogy van – legfeljebb 10 percig várunk rá
+for _ in $(seq 1 20); do
+  curl -fsS --max-time 10 -o /dev/null https://archlinux.org && break
+  sleep 30
+done
+curl -fsS --max-time 10 -o /dev/null https://archlinux.org || { status "kihagyva: nincs internet"; exit 0; }
+
+# Másik pacman fut? (pl. a felhasználó épp frissít) – akkor most nem
+if [[ -e /var/lib/pacman/db.lck ]]; then
+  if pgrep -x pacman >/dev/null; then status "kihagyva: másik pacman fut"; exit 0; fi
+  rm -f /var/lib/pacman/db.lck   # beragadt zárolás (pl. áramszünet után)
+fi
+
+ok=1
+# előbb a kulcstartó (hosszabb kihagyás után e nélkül elakadhat a frissítés)
+pacman -Sy --needed --noconfirm archlinux-keyring || ok=0
+if (( ok )) && pacman -Su --noconfirm; then
+  command -v flatpak >/dev/null && { flatpak update -y --noninteractive || echo "flatpak: hiba (nem végzetes)"; }
+  command -v paccache >/dev/null && paccache -rk2 >/dev/null 2>&1
+  if [[ -d /usr/lib/modules/$(uname -r) ]]; then status "rendben"
+  else status "rendben – új kernel: újraindítás ajánlott"; fi
+else
+  status "HIBA – kézi frissítés kell (a részletek: $LOG)"
+  exit 1
+fi
