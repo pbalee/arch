@@ -36,6 +36,11 @@ install_hanabi() {
   [[ $branch == main ]] && { pacman -S --needed --noconfirm nodejs npm >/dev/null 2>&1 || { warn "A Hanabi-hoz kell a nodejs/npm, nem sikerült."; return 0; }; }
   tmp=$(mktemp -d)
   if timeout 180 git clone --depth 1 -b "$branch" https://github.com/jeffshee/gnome-ext-hanabi.git "$tmp/src" >/dev/null 2>&1; then
+    # GNOME 51-től nincs Shell.GLSLEffect (a lekerekített sarkokhoz kellett): tartalék-javítás, nélküle a kiterjesztés nem töltődik be
+    if [[ $branch == main ]]; then
+      git -C "$tmp/src" apply --whitespace=nowarn "$BL_FILES/patches/hanabi-no-glsl.patch" 2>/dev/null \
+        || warn "A Hanabi GNOME 51-es javítása nem alkalmazható (a forrás megváltozott) – lehet, hogy nem tölt be."
+    fi
     # a használt GNOME-verzió hozzáírása a metadata-hoz (különben a shell „nem kompatibilis"-nak veszi)
     find "$tmp/src" -name 'metadata.json*' -not -path '*/node_modules/*' -exec sed -i "s/\"shell-version\": *\[/\"shell-version\": [\"$ver\", /" {} +
     ( cd "$tmp/src" || exit 1

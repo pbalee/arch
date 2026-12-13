@@ -1,0 +1,21 @@
+diff --git a/src/roundedCornersEffect.ts b/src/roundedCornersEffect.ts
+index adbb4b3..7195a85 100644
+--- a/src/roundedCornersEffect.ts
++++ b/src/roundedCornersEffect.ts
+@@ -144,7 +144,15 @@ function getFboOffset(actor: Clutter.Actor): [number, number] {
+     return [Math.trunc(x1 - box.x1), Math.trunc(y1 - box.y1)];
+ }
+ 
+-export const RoundedCornersEffect = GObject.registerClass(
++// GNOME 51 removed Shell.GLSLEffect: without it the wallpaper simply has no rounded corners.
++export const RoundedCornersEffect = !(Shell as any).GLSLEffect ? GObject.registerClass(
++    class RoundedCornersEffect extends Clutter.Effect {
++        setBounds(_bounds: number[]): void {}
++        setClipRadius(_clipRadius: number): void {}
++        setBorderStroke(_stroke: number): void {}
++        setBorderColor(_color: number[]): void {}
++    }
++) : GObject.registerClass(
+     class RoundedCornersEffect extends Shell.GLSLEffect {
+         // Pending debounced log timers, keyed by label.
+         private logTimeouts = new Map<string, number>();
