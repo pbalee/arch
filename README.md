@@ -17,10 +17,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/main/install.sh)
 Rögzített, tesztelt kiadással (**ajánlott éles gépen**):
 
 ```bash
-BL_REF=v0.6.9 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.6.9/install.sh)
+BL_REF=v0.6.10 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.6.10/install.sh)
 ```
 
-Ellenőrzőösszeggel: `BL_SHA256=<hash>` – az indító kiírja a letöltött csomag hash-ét, eltérésnél leáll. **Fontos gépen használd:** először futtasd egyszer (a hash kiíródik, majd Ctrl+C a kérdések előtt), vagy számold ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.6.9.tar.gz | sha256sum`, és add meg `BL_SHA256`-ként.
+Ellenőrzőösszeggel: `BL_SHA256=<hash>` – az indító kiírja a letöltött csomag hash-ét, eltérésnél leáll. **Fontos gépen használd:** először futtasd egyszer (a hash kiíródik, majd Ctrl+C a kérdések előtt), vagy számold ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.6.10.tar.gz | sha256sum`, és add meg `BL_SHA256`-ként.
 
 ## Mit tud
 

@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.6.x – Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.6.10** A GLava forrása a saját `pbalee/glava` fork (az upstream `wacossusca34/glava` másolata), ugyanazon a rögzített commiton (`094dec9`).
 - **v0.6.9** A GLava nem az AUR-ból jön: saját PKGBUILD (`src/data/files/pkgbuilds/glava/`) építi a `wacossusca34/glava` v1.6.3 **rögzített commitját** (`094dec9`). Forkhoz a PKGBUILD-ben a `_repo`/`_commit` cserélendő.
 - **v0.6.8** A RustDesk a hivatalos `extra` tárolóból települ (nem AUR `rustdesk-bin`), így aláírt, forrásból épített csomag; a szolgáltatás csak akkor kapcsol be, ha a csomag hozott ilyet.
 - **v0.6.7** Lemezvédelem: a végső ellenőrzés előtt már nincs globális `swapoff -a` (az idegen, aktív swap így látszik a védelemnek; csak a telepítő saját swapját kapcsolja le); a bootstrap (`install.sh`) már nem `exec`-el, így az ideiglenes könyvtár törlődik; AUR-figyelmeztetés a telepítés közben; README-példa v0.6.7.
