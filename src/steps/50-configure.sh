@@ -1,4 +1,11 @@
 # shellcheck shell=bash
+# Napló a célrendszerre: olvasható (vezérlőkódok és folyamatjelzők nélküli) változat + a nyers napló tömörítve
+save_logs() {
+  mkdir -p /mnt/var/log
+  clean_log "$LOG_FILE" /mnt/var/log/arch-install.log
+  gzip -c "$LOG_FILE" > /mnt/var/log/arch-install.raw.log.gz 2>/dev/null || true
+}
+
 configure_system() {
   write_chroot_script
   step "Chroot fázis 1"
@@ -12,7 +19,7 @@ configure_system() {
   if [[ ${P1_FAIL:-0} == 1 ]]; then
     warn "A fázis 1 hibával állt le (lásd fent / $LOG_FILE) – GRUB vagy alapbeállítás hiányos lehet."
     prog_end
-    yn "Hiba" "A rendszerkonfiguráció hibát jelzett.\n\nMégis folytassam (felhasználó, jelszó, AUR)?" || { cp "$LOG_FILE" /mnt/var/log/arch-install.log 2>/dev/null; die "Megszakítva. Napló: $LOG_FILE"; }
+    yn "Hiba" "A rendszerkonfiguráció hibát jelzett.\n\nMégis folytassam (felhasználó, jelszó, AUR)?" || { save_logs; die "Megszakítva. Napló: $LOG_FILE"; }
   fi
 
   step "Jelszavak beállítása"
@@ -29,7 +36,7 @@ configure_system() {
   run_logged env PROG_BASE=62 PROG_RANGE=36 PROG_K=16 PROG_ROWS=${PROG_ROWS:-} PROG_COLS=${PROG_COLS:-} arch-chroot /mnt /root/bluelight-chroot/main.sh phase2 || warn "A fázis 2 figyelmeztetéssel zárult (AUR/profil), lásd $LOG_FILE"
 
   rm -rf /mnt/root/install.env /mnt/root/bluelight-chroot
-  cp "$LOG_FILE" /mnt/var/log/arch-install.log 2>/dev/null || true
+  save_logs
   [[ -s $WARN_FILE ]] && cat "$WARN_FILE" >> /mnt/var/log/arch-install-warnings.txt
   return 0
 }

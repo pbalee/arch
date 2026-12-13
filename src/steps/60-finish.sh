@@ -14,7 +14,7 @@ finish() {
   umount -R /mnt 2>/dev/null || true
   swapoff -a 2>/dev/null || true
   clear
-  printf '%s=== A telepítés elkészült!  (időtartam: %s) ===%s\n  Teljes napló:        /var/log/arch-install.log\n  Hibák, kihagyások:   /var/log/arch-install-warnings.txt\n\n' "$GRN" "$dur" "$RST"
+  printf '%s=== A telepítés elkészült!  (időtartam: %s) ===%s\n  Teljes napló:        /var/log/arch-install.log (nyers: arch-install.raw.log.gz)\n  Hibák, kihagyások:   /var/log/arch-install-warnings.txt\n\n' "$GRN" "$dur" "$RST"
   printf '\a'
   local usb_txt="\Z1\ZbHÚZD KI A TELEPÍTŐ PENDRIVE-OT,\Zn majd indítsd újra a gépet."
   (( ${USB_ASKED:-0} )) && usb_txt="A pendrive-ot már kihúztad.\n\nIndítsuk újra a gépet most?"

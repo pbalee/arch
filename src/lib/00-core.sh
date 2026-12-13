@@ -36,3 +36,11 @@ must() { "$@" || die "Sikertelen parancs: $*  (napló: $LOG_FILE)"; }
 # Parancs futtatása pty-n keresztül: marad a szín / ILoveCandy, közben naplózódik.
 run_logged() { script -qefa -c "$(printf '%q ' "$@")" "$LOG_FILE"; }
 cancel() { clear; printf '%sA telepítés megszakítva.%s\n' "$YEL" "$RST"; exit 1; }
+
+# clean_log <nyers napló> <tiszta napló>: a terminál-vezérlőkódok, a pacman folyamatjelzői és az ismétlődések nélküli, olvasható napló
+clean_log() {
+  sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\x1b\]8;;[^\x07\x1b]*(\x07|\x1b\\)//g; s/\x1b7//g; s/\x1b8/\n/g' "$1" 2>/dev/null \
+    | tr '\r' '\n' \
+    | grep -vE '\[[-Cco ]{8,}\] *[0-9]+%|^(remote: )?(Counting|Compressing|Receiving|Resolving|Enumerating) (objects|deltas)|^ *[0-9]{1,3}% {5,}|^ *\(?[0-9]+/[0-9]+\)? +[^ ]+.* [0-9]+%$' \
+    | sed '/^[[:space:]]*$/d' | uniq > "$2"
+}

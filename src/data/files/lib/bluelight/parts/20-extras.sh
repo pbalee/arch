@@ -46,11 +46,12 @@ install_hanabi() {
     ( cd "$tmp/src" || exit 1
       if [[ $branch == main ]]; then
         export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
-        timeout 600 npm install --no-audit --no-fund >/dev/null 2>&1 && npm run build >/dev/null 2>&1 || exit 1
+        timeout 600 npm install --no-audit --no-fund && npm run build || exit 1
       fi
-      meson setup .build --prefix=/usr >/dev/null 2>&1 && ninja -C .build install >/dev/null 2>&1 ) \
+      meson setup .build --prefix=/usr && ninja -C .build install ) >"$tmp/build.log" 2>&1 \
       && [[ -d /usr/share/gnome-shell/extensions/$uuid ]] \
-      || warn "A Hanabi telepítése nem sikerült."
+      && say "Hanabi telepítve (nincs bekapcsolva): $uuid" \
+      || { warn "A Hanabi telepítése nem sikerült."; echo "--- Hanabi építési napló (utolsó 60 sor) ---"; tail -n 60 "$tmp/build.log"; }
   else
     warn "A Hanabi letöltése nem sikerült."
   fi
