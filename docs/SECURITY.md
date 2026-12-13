@@ -29,7 +29,7 @@ Forráskód-szintű átnézés három területen. Amit nem lehetett valódi tele
 | Harmadik fél GitHub (Hanabi, Tela/Reversal/Win12X témák, sddm-astronaut, solidcraft) | **Nincs rögzítés**, `--depth 1` a legfrissebb állapotra; a Hanabi `npm install`-t futtat (root, build közben) |
 | SolidCraft AppImage | SHA256SUMS ellenőrzés; **v0.6.6 óta ellenőrzőösszeg nélkül nem települ** |
 | Terep2 (Google Drive + `pip install gdown`) | Nincs ellenőrzőösszeg |
-| `install.sh` bootstrap | Opcionális `BL_SHA256` ellenőrzés; alapból a `main` ág |
+| `install.sh` bootstrap | Ajánlott a rögzített kiadás (`BL_REF=v0.7.0`); a `BL_SHA256` opcionális (szándékosan nem kötelező); alapból a `main` ág; a takarítás a kilépéskor lefut |
 
 **Javaslatok (nem végrehajtva, mert kompromisszumot jelentenek):** külső GitHub-forrásoknál commit-hash rögzítés (`BL_PIN_*`), a saját letöltések mellé SHA256, a `bash <(curl …)` helyett tag-hez rögzített URL + `BL_SHA256` a fő gépen való használathoz, és a Terep2/Hanabi (npm) opcionális jelölése „harmadik fél kódja" figyelmeztetéssel.
 

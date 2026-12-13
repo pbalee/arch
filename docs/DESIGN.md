@@ -89,7 +89,7 @@ bash "$WORK/src/main.sh" "$@"      # nem exec, hogy a kilépési trap törölje 
 Miért így?
 
 - **Rögzíthető verzió.** `BL_REF=v0.6.7` esetén mindig ugyanazt a (tesztelt) kódot kapod, nem azt, ami épp a `main` ágon van.
-- **Ellenőrzőösszeg.** `BL_SHA256=<hash>`: eltérésnél leáll. Ez csökkenti a `curl | bash` kockázatát.
+- **Ellenőrzőösszeg (opcionális).** `BL_SHA256=<hash>`: eltérésnél leáll. Szándékosan nem kötelező: a hash kiadásonként más, kézzel beírni kényelmetlen, saját gépekhez a rögzített címke (`BL_REF`) elég. A hash minden futáskor kiíródik tájékoztatásul.
 - **Újrapróbálkozás.** `--retry-all-errors`: egy átmeneti hálózati hiba ne állítsa le az egészet.
 - **Nincs `exec`.** A bootstrap szülőfolyamatként megvárja a telepítőt, így a `trap ... EXIT` a végén letörli az egész ideiglenes könyvtárat (kibontott forrással együtt), és a telepítő kilépési kódját adja tovább. (Korábban `exec` volt, ami miatt a takarítás nem futott le.)
 
