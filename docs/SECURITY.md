@@ -1,4 +1,4 @@
-# Biztonsági áttekintés (v0.6.10)
+# Biztonsági áttekintés (v0.6.11)
 
 Forráskód-szintű átnézés három területen. Amit nem lehetett valódi telepítéssel ellenőrizni, azt külön jelzem.
 
@@ -24,7 +24,7 @@ Forráskód-szintű átnézés három területen. Amit nem lehetett valódi tele
 |---|---|
 | Arch tükrök, pacman (PGP aláírás) | Hivatalos, aláírt csomagok |
 | AUR (yay-bin és a kért csomagok) | **Nincs auditálva**, PKGBUILD-et nem nézi át; PGP-ellenőrzés csomagonként |
-| GLava | Saját PKGBUILD, a forrás a saját `pbalee/glava` fork, rögzített commit (`094dec9` = upstream v1.6.3); nem AUR. A `glad` almodul az upstream `Dav1dde/glad` repóból jön (a commitja a forkban rögzített) |
+| GLava | Saját PKGBUILD, a forrás a saját `pbalee/glava` fork, rögzített commit (`ed3f9a5` = upstream v1.6.3 + a `glad` beolvasztva); nem AUR, nincs külső repó |
 | `pbalee/*` GitHub (xfce-backup, témák, wxscreensaver, flipclock-hack, Terep2) | Saját repó, **ágra (main) hivatkozik, nincs commit/hash rögzítés** – a repó tulajdonosa (te) a megbízható fél |
 | Harmadik fél GitHub (Hanabi, Tela/Reversal/Win12X témák, sddm-astronaut, solidcraft) | **Nincs rögzítés**, `--depth 1` a legfrissebb állapotra; a Hanabi `npm install`-t futtat (root, build közben) |
 | SolidCraft AppImage | SHA256SUMS ellenőrzés; **v0.6.6 óta ellenőrzőösszeg nélkül nem települ** |
