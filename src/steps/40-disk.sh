@@ -8,10 +8,28 @@ mkfs_any() {
   esac
 }
 
+# Utolsó védelem a pusztító lépések előtt: a cél létezik, blokkeszköz, és semmije nincs használatban (csatolva / swap).
+# Ez akkor is megfog, ha a live-lemez felismerése valamiért nem működött (pl. más módon indított ISO).
+assert_targets_safe() {
+  local dev
+  case $MODE in
+    new|keephome)
+      [[ -b $TARGET ]] || die "A célmeghajtó ($TARGET) nem blokkeszköz."
+      dev_in_use "$TARGET" && die "A(z) $TARGET lemez vagy valamelyik partíciója használatban van (csatolva), nem törlöm." ;;
+    *)
+      for dev in "$ESP_PART" "$ROOT_PART" ${HOME_PART:+"$HOME_PART"} ${SWAP_PART:+"$SWAP_PART"}; do
+        [[ -b $dev ]] || die "A(z) $dev nem blokkeszköz."
+        dev_in_use "$dev" && die "A(z) $dev használatban van (csatolva), nem formázom."
+      done ;;
+  esac
+  return 0
+}
+
 prepare_disks() {
   step "Előző csatolások és swap leválasztása"
   swapoff -a 2>/dev/null || true
   umount -R /mnt 2>/dev/null || true
+  assert_targets_safe
 
   if [[ $MODE == new ]]; then
     step "Particionálás: $TARGET"

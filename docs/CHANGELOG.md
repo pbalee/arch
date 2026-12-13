@@ -1,6 +1,9 @@
 # Változásnapló
 
 ## v0.6.x – Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.6.6** Biztonsági audit: csatolt / swapként használt lemez soha nem választható célnak (`dev_in_use`), és törlés előtt
+  `assert_targets_safe` újraellenőrzi; a megerősítő ablak a lemez típusát és sorozatszámát is mutatja; SolidCraft ellenőrzőösszeg
+  nélkül nem települ. Új: `docs/SECURITY.md`, `tests/test_disksafe.sh`.
 - **v0.6.5** Olvasható telepítési napló (vezérlőkódok és folyamatjelzők nélkül: ~8,8 MB → ~0,5 MB), a nyers napló tömörítve
   (`arch-install.raw.log.gz`); a Hanabi építési naplója hiba esetén bekerül a naplóba.
 - **v0.6.4** Hanabi: tartalék-javítás GNOME 51-hez (nincs `Shell.GLSLEffect`).

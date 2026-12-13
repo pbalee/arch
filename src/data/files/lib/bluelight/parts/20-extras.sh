@@ -170,7 +170,7 @@ install_solidcraft() {
       warn "A SolidCraft ellenőrzőösszege NEM egyezik, nem telepítem."; rm -f "$app" "$sums"; return 0
     fi
   else
-    warn "Az ellenőrzőösszeg-fájl nem érhető el, ellenőrzés nélkül telepítem."
+    warn "A SolidCraft ellenőrzőösszeg-fájlja nem érhető el, ellenőrzés nélkül nem telepítem."; rm -f "$app" "$sums"; return 0
   fi
   rm -f "$sums"
   chmod 755 "$app"

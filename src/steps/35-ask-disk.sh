@@ -236,7 +236,8 @@ confirm_all() {
   fi
   s+="\n"
   case $MODE in
-    new)      s+="LEMEZ:  $TARGET  ($DISK_GIB GiB)  --  a TELJES tartalma TÖRLŐDIK!\n" ;;
+    new)      s+="LEMEZ:  $TARGET  ($DISK_GIB GiB)  --  a TELJES tartalma TÖRLŐDIK!\n"
+              s+="        $(lsf MODEL "$TARGET")  [sorozatszám: $(lsf SERIAL "$TARGET")]\n" ;;
     keephome) s+="LEMEZ:  $TARGET  ($DISK_GIB GiB)  --  a /home MARAD, törlődik: ${DEL_PARTS[*]}\n" ;;
     *)        s+="LEMEZ:  meglévő partíciók használata\n" ;;
   esac

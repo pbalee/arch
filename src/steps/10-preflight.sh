@@ -16,6 +16,9 @@ tune_pacman() {
 preflight() {
   [[ $EUID -eq 0 ]] || die "Rootként futtasd!"
   command -v pacstrap >/dev/null || die "Ez a szkript az Arch Linux telepítő ISO-ról fut."
+  # Egy korábbi, megszakadt futás maradványa (/mnt alatti csatolások) ne akadályozza a lemezlistát
+  swapoff -a 2>/dev/null || true
+  umount -R /mnt 2>/dev/null || true
 
   step "Hálózat ellenőrzése"
   curl -fsS --max-time 10 -o /dev/null https://archlinux.org || die "Nincs internet."

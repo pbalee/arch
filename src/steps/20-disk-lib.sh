@@ -7,6 +7,10 @@ live_disk_name() {
   return 0
 }
 
+# Használatban van-e (csatolva vagy swapként aktív) a lemez vagy bármelyik partíciója? Ez a live-lemez felismerésétől
+# FÜGGETLEN védelem: ha az ISO-t pl. Ventoy-ról / másolva indítottad, a hordozó csatolva van, így sosem lehet cél.
+dev_in_use() { lsblk -nro MOUNTPOINTS "$1" 2>/dev/null | grep -q '[^[:space:]]'; }
+
 # Egy lsblk-oszlop lekérése eval nélkül (a címke/modell lehet bármi)
 lsf() { lsblk -dnpo "$1" "$2" 2>/dev/null | head -n1 | sed 's/[[:space:]]*$//'; }
 
@@ -15,6 +19,7 @@ list_disks() {
   live=$(live_disk_name)
   while read -r dev; do
     [[ -n $live && ${dev##*/} == "$live" ]] && continue
+    dev_in_use "$dev" && continue
     printf '%s\n%s\n' "$dev" "$(lsf SIZE "$dev")  $(lsf MODEL "$dev")"
   done < <(lsblk -dpnro NAME,TYPE | awk '$2=="disk" && $1 !~ /zram|\/loop|\/sr[0-9]/ {print $1}')
 }
@@ -27,6 +32,7 @@ list_parts() {
     parent=$(lsf PKNAME "$dev")
     [[ -n $live && ${parent##*/} == "$live" ]] && continue
     [[ " ${USED_PARTS[*]-} " == *" $dev "* ]] && continue
+    dev_in_use "$dev" && continue
     printf '%s\n%s\n' "$dev" "$(lsf SIZE "$dev")  $(lsf FSTYPE "$dev")  $(lsf LABEL "$dev")"
   done < <(lsblk -pnro NAME,TYPE | awk '$2=="part"{print $1}')
 }
