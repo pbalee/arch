@@ -220,6 +220,7 @@ confirm_all() {
   s+="Felhasználó:    $USERNAME_\n"
   s+="Asztali:        $DE     Videókártya: $GPU\n"
   s+="Rendszerindító téma (GRUB): $GRUBTHEME\n"
+  (( ${AUR_REVIEW:-0} )) && s+="AUR-csomagok:  PKGBUILD átnézése telepítés előtt (interaktív)\n"
   if [[ $BOOTMODE == bios ]]; then
     s+="Rendszerindítás: BIOS (legacy), GRUB a(z) $GRUB_DISK lemezre$( ((FORMAT_ESP)) && echo ' + UEFI tartalék' )\n"
   else

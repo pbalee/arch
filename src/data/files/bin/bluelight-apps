@@ -163,10 +163,20 @@ main_ui() {
   dialog --yesno "$(printf "$msg")" 12 60 || exit 0
   clear
   printf 'telepítés: %s | eltávolítás: %s\n' "${want_inst[*]}" "${want_rem[*]}" >> "$LOGF"
-  local runner=()
+  local runner=() review=0 w
   (( EUID == 0 )) || runner=(sudo)
-  "${runner[@]}" /usr/local/bin/bluelight-apps --apply --user "${SUDO_USER:-$USER}" \
-      --install "${want_inst[*]}" --remove "${want_rem[*]}" 2>&1 | tee -a "$LOGF"
+  # Van-e AUR-os tétel a telepítendők között? Akkor felajánljuk a PKGBUILD átnézését (alapból nem)
+  for w in "${want_inst[@]}"; do
+    def "$w" && (( ${#AUR[@]} )) && { dialog --defaultno --yesno "AUR-csomagok is vannak köztük (közösségi, nem hivatalos forrás).\n\nÁtnézed a PKGBUILD-eket telepítés előtt?" 9 64 && review=1; clear; break; }
+  done
+  if (( review )); then
+    # Interaktív: nincs csővezeték (tee), hogy a yay lapozója és kérdései működjenek
+    "${runner[@]}" env I_AUR_REVIEW=1 /usr/local/bin/bluelight-apps --apply --user "${SUDO_USER:-$USER}" \
+        --install "${want_inst[*]}" --remove "${want_rem[*]}"
+  else
+    "${runner[@]}" /usr/local/bin/bluelight-apps --apply --user "${SUDO_USER:-$USER}" \
+        --install "${want_inst[*]}" --remove "${want_rem[*]}" 2>&1 | tee -a "$LOGF"
+  fi
   echo; echo "Kész. (Napló: $LOGF)"
   read -rp "Enter a kilépéshez..." _
 }

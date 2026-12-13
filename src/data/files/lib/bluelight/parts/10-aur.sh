@@ -38,6 +38,13 @@ aur_install() {
   fi
   for pkg in "$@"; do
     say "AUR: $pkg"
+    if [[ ${I_AUR_REVIEW:-0} == 1 ]] && command -v yay >/dev/null 2>&1; then
+      # Átnézéses mód: a yay maga mutatja a PKGBUILD-et / különbséget (a függőségeknél is), és kérdez. Nincs --noconfirm, nincs újrapróbálás.
+      echo "  PKGBUILD-átnézés: $pkg  (a yay menüjében: 'N' = nem kérek különbséget, szám = megnézem; q = kilép a nézegetőből)"
+      runuser -l builder -c "$AURENV export PAGER=less; timeout 5400 yay -S --needed --diffmenu=true --editmenu=false --cleanmenu=false --removemake $pkg" \
+        || pacman -Q "$pkg" >/dev/null 2>&1 || warn "AUR-csomag nem települt (kihagyva vagy hiba): $pkg"
+      continue
+    fi
     if command -v yay >/dev/null 2>&1; then
       # Átmeneti hálózati/GitHub (503) hibáknál többször, szünettel próbálkozunk; a figyelmeztetés csak akkor jön, ha a csomag végül sincs fent
       local try ok=0
