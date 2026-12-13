@@ -21,6 +21,20 @@ install_flipclock() {
   builder_down
 }
 
+# GLava: saját PKGBUILD (files/pkgbuilds/glava), a forrás egy rögzített commit – az AUR-ból nem települ
+install_glava() {
+  local d=/var/tmp/builder/glava
+  say "GLava (saját PKGBUILD, rögzített forrás)"
+  builder_up
+  rm -rf "$d"; mkdir -p "$d"
+  put_file pkgbuilds/glava/PKGBUILD "$d/PKGBUILD"
+  chown -R builder:builder "$d"
+  runuser -l builder -c "export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60; cd $d && timeout 1800 makepkg -si --noconfirm --needed" \
+    || warn "A GLava telepítése nem sikerült."
+  rm -rf "$d"
+  builder_down
+}
+
 # Hanabi: élő (videó) háttérkép GNOME-ra – nincs az extensions.gnome.org-on, forrásból épül (meson + node), rendszerszinten települ.
 # GNOME 50-től a 'main' ág (TypeScript, csak Wayland), régebbinél a 'javascript' ág. Telepítve lesz, de NINCS bekapcsolva.
 # A kiterjesztés metadata-ja a shell-verziók között csak a hivatalosan támogatottat engedi; a gép verzióját hozzáírjuk.

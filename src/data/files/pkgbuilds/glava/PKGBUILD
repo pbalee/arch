@@ -1,0 +1,26 @@
+# Bluelight saját GLava csomag: a forrás egy RÖGZÍTETT commit (nem AUR, nincs idegen karbantartó).
+# Alap: az AUR "glava" 1.6.3-5 PKGBUILD-je (azonos build/package lépések), de a forrás commit-hashhez kötött.
+# Ha saját forkot használsz: cseréld a $_repo értékét (pl. pbalee/glava) és a $_commit-ot a fork commitjára.
+pkgname=glava
+pkgver=1.6.3
+pkgrel=1
+pkgdesc='OpenGL audio spectrum visualizer (Bluelight, rögzített forrás)'
+arch=('x86_64')
+url='https://github.com/wacossusca34/glava'
+license=('GPL3')
+depends=('libpulse' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'pulse-native-provider' 'x-server')
+makedepends=('git' 'libpulse' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'python')
+_repo=wacossusca34/glava
+_commit=094dec9b009268814751d3801fc7a5068381c90b   # = v1.6.3
+source=("glava::git+https://github.com/${_repo}.git#commit=${_commit}")
+sha256sums=('SKIP')   # a git-forrást a commit-hash rögzíti
+
+build() {
+  cd glava
+  make
+}
+
+package() {
+  cd glava
+  make DESTDIR="${pkgdir}/" install
+}

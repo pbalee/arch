@@ -13,6 +13,7 @@ aur_build() {
   # GNOME: Rewaita (téma-színezés) + modern ikontéma
   [[ $I_DE == gnome ]] && pkgs+=(rewaita)
   aur_install "${pkgs[@]}"
+  has glava && install_glava
   # A RustDesk a hivatalos (extra) tárolóból jön; a szolgáltatást csak akkor engedélyezzük, ha a csomag hozott ilyet
   if has rustdesk && pacman -Q rustdesk >/dev/null 2>&1 && systemctl cat rustdesk.service >/dev/null 2>&1; then
     systemctl enable rustdesk || warn "A rustdesk szolgáltatás engedélyezése nem sikerült."
