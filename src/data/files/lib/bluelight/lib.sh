@@ -2,6 +2,7 @@
 # Bluelight közös függvények: a telepítő (chroot) és a bluelight-apps is ezt használja.
 # A hívó definiálja: say(), warn(), has(); és az I_USER változót (a cél felhasználó).
 : "${I_GH_USER:=pbalee}"
+: "${I_AUR_REVIEW:=0}"   # 1 = az AUR-csomagok PKGBUILD-jét megmutatjuk telepítés előtt (interaktív)
 : "${I_SC_URL:=https://github.com/bherbruck/solidcraft/releases/latest/download}"
 export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
 

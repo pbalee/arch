@@ -17,10 +17,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/main/install.sh)
 Rögzített, tesztelt kiadással (**ajánlott éles gépen**):
 
 ```bash
-BL_REF=v0.6.11 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.6.11/install.sh)
+BL_REF=v0.7.0 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.7.0/install.sh)
 ```
 
-Ellenőrzőösszeggel: `BL_SHA256=<hash>` – az indító kiírja a letöltött csomag hash-ét, eltérésnél leáll. **Fontos gépen használd:** először futtasd egyszer (a hash kiíródik, majd Ctrl+C a kérdések előtt), vagy számold ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.6.11.tar.gz | sha256sum`, és add meg `BL_SHA256`-ként.
+Ellenőrzőösszeggel: `BL_SHA256=<hash>` – az indító kiírja a letöltött csomag hash-ét, eltérésnél leáll. **Fontos gépen használd:** először futtasd egyszer (a hash kiíródik, majd Ctrl+C a kérdések előtt), vagy számold ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.7.0.tar.gz | sha256sum`, és add meg `BL_SHA256`-ként.
 
 ## Mit tud
 
@@ -61,7 +61,7 @@ chroot-előkészítést. A GitHub Actions minden pusholásnál lefuttatja őket.
 - A chroot-környezetfájl (`install.env`) és a segédszkriptek a telepítés végén törlődnek.
 - `curl | bash` kockázata: rögzített kiadás (`BL_REF`) és `BL_SHA256` ellenőrzés.
 - A felhasználói bemenet beíráskor ellenőrzött (felhasználónév, kernelparaméterek…), nem kerül `eval`-ba.
-- Az AUR közösségi forrás: építés alatt az ideiglenes `builder` felhasználó teljes sudót kap (utána törlődik); a külső GitHub-források nincsenek commit-hashhez rögzítve. Részletek: [docs/SECURITY.md](docs/SECURITY.md).
+- AUR-csomagok PKGBUILD-jének átnézése telepítés előtt **választható** (a telepítő rákérdez, ha van AUR-os extra; alapból nem). Az AUR közösségi forrás: építés alatt az ideiglenes `builder` felhasználó teljes sudót kap (utána törlődik); a külső GitHub-források nincsenek commit-hashhez rögzítve. Részletek: [docs/SECURITY.md](docs/SECURITY.md).
 - Bejövő forgalom tiltva; a Samba/Windows-hálózat csak a helyi (magán) hálózatok felől érhető el.
 
 ## Naplók

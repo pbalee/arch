@@ -27,6 +27,7 @@ write_chroot_script() {
     printf 'I_KDELOOK=%q\n' "$KDELOOK"
     printf 'I_AUD_SKIN=%q\n' "$AUDACIOUS_SKIN"
     printf 'I_SC_URL=%q\n' "$SOLIDCRAFT_URL"
+    printf 'I_AUR_REVIEW=%q\n' "${AUR_REVIEW:-0}"
     printf 'I_GH_USER=%q\n' "$GH_USER"
     printf 'I_GH_REPO=%q\n' "$GH_REPO"
     printf 'I_GH_BRANCH=%q\n' "$GH_BRANCH"

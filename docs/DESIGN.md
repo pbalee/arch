@@ -604,6 +604,7 @@ adatvezérelt szerkezet közvetlen előnye.
 | `test_chroot.sh` | az `install.env` és a fájlok előkészítése egy hamis célkönyvtárba |
 | `test_cleanlog.sh` | a naplótisztítás: a lényeges sorok megmaradnak, a zaj kiszűrődik |
 | `test_disksafe.sh` | lemezvédelem: csatolt lemez / aktív swap felismerése (stubbolt `lsblk`), nem létező cél elutasítása, a védelem sorrendje, a bootstrap `exec`-mentessége |
+| `test_aurreview.sh` | az AUR-átnézés kapcsoló végigmegy a telepítőn (alapból KI, `install.env`, `lib.sh`, a yay-hívásban nincs `--noconfirm`) |
 
 A teszt-segéd rövid, de elég:
 

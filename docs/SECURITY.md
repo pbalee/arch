@@ -1,4 +1,4 @@
-# Biztonsági áttekintés (v0.6.11)
+# Biztonsági áttekintés (v0.7.0)
 
 Forráskód-szintű átnézés három területen. Amit nem lehetett valódi telepítéssel ellenőrizni, azt külön jelzem.
 
@@ -23,7 +23,7 @@ Forráskód-szintű átnézés három területen. Amit nem lehetett valódi tele
 | Forrás | Megbízhatóság / ellenőrzés |
 |---|---|
 | Arch tükrök, pacman (PGP aláírás) | Hivatalos, aláírt csomagok |
-| AUR (yay-bin és a kért csomagok) | **Nincs auditálva**, PKGBUILD-et nem nézi át; PGP-ellenőrzés csomagonként |
+| AUR (yay-bin és a kért csomagok) | Alapból nincs átnézve; **v0.7.0 óta választható**: a telepítő rákérdez, és igen esetén a yay minden PKGBUILD-et (és AUR-függőséget) megmutat telepítés előtt; PGP-ellenőrzés csomagonként |
 | GLava | Saját PKGBUILD, a forrás a saját `pbalee/glava` fork, rögzített commit (`ed3f9a5` = upstream v1.6.3 + a `glad` beolvasztva); nem AUR, nincs külső repó |
 | `pbalee/*` GitHub (xfce-backup, témák, wxscreensaver, flipclock-hack, Terep2) | Saját repó, **ágra (main) hivatkozik, nincs commit/hash rögzítés** – a repó tulajdonosa (te) a megbízható fél |
 | Harmadik fél GitHub (Hanabi, Tela/Reversal/Win12X témák, sddm-astronaut, solidcraft) | **Nincs rögzítés**, `--depth 1` a legfrissebb állapotra; a Hanabi `npm install`-t futtat (root, build közben) |

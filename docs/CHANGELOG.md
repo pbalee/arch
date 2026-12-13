@@ -1,6 +1,7 @@
 # Változásnapló
 
-## v0.6.x – Windows-hálózat, tűzfal, Hanabi, napló
+## v0.7 / v0.6.x – AUR-átnézés, biztonság, Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.7.0** Választható AUR-átnézés: ha a kijelölt extrák között van AUR-os, a telepítő rákérdez (alapból NEM), hogy átnézed-e a PKGBUILD-eket. Igen esetén a yay `--diffmenu`-vel, `--noconfirm` nélkül, interaktívan fut (a függőségeknél is). A `bluelight-apps` is felajánlja. Új: `tests/test_aurreview.sh`.
 - **v0.6.11** A GLava `glad` almodulja is a `pbalee/glava` forkba került (vendorolva, `Dav1dde/glad` c33992f), a PKGBUILD a fork `ed3f9a5` commitjára mutat: a GLava építéséhez nincs külső repó.
 - **v0.6.10** A GLava forrása a saját `pbalee/glava` fork (az upstream `wacossusca34/glava` másolata), ugyanazon a rögzített commiton (`094dec9`).
 - **v0.6.9** A GLava nem az AUR-ból jön: saját PKGBUILD (`src/data/files/pkgbuilds/glava/`) építi a `wacossusca34/glava` v1.6.3 **rögzített commitját** (`094dec9`). Forkhoz a PKGBUILD-ben a `_repo`/`_commit` cserélendő.
