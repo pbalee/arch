@@ -1,72 +1,70 @@
 # Bluelight Arch telepítő
 
-Moduláris, tesztelhető, párbeszédes (dialog) Arch Linux telepítő UEFI-s és régi, BIOS-os (legacy) gépekre.
-Az Arch telepítő ISO-ról indítva fut, a teljes folyamat 6–8 perc.
+Párbeszédes (dialog), moduláris, tesztelt Arch Linux telepítő **UEFI-s és régi, BIOS-os (legacy) gépekre**.
+Az Arch telepítő ISO-ról indítva fut; egy átlagos gépen 7–10 perc alatt kész, használatra kész asztali rendszert kapsz.
 
-> Ez a **második generációs** telepítő. A régi, egy fájlos változat (v3.50) a
-> [pbalee/arch-install](https://github.com/pbalee/arch-install) tárolóban marad, amíg minden funkció át nem költözik ide
-> (lásd [docs/PORTING.md](docs/PORTING.md)).
+> A régi, egy fájlos változat (v3.50) a [pbalee/arch-install](https://github.com/pbalee/arch-install) tárolóban
+> marad referenciának. Ez a tároló annak moduláris újraírása: **azonos funkciók és kinézet**, de külön, tesztelhető egységekben.
 
 ## Indítás
 
-Az Arch telepítő ISO-n, rootként:
+Az Arch telepítő ISO-n, rootként (hálózattal):
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/main/install.sh)
 ```
 
-Rögzített kiadással (ajánlott éles gépen):
+Rögzített, tesztelt kiadással (**ajánlott éles gépen**):
 
 ```bash
-BL_REF=v0.1.0 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.1.0/install.sh)
+BL_REF=v0.6.5 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.6.5/install.sh)
 ```
 
-Ellenőrzőösszeggel (a letöltött csomag SHA256-ja; eltérésnél leáll): `BL_SHA256=<hash>` – az indító kiírja a kapott hash-t.
+Ellenőrzőösszeggel: `BL_SHA256=<hash>` – az indító kiírja a letöltött csomag hash-ét, eltérésnél leáll.
 
 ## Mit tud
 
-- KDE Plasma / GNOME / XFCE / csak parancssor, NVIDIA / AMD / Intel driver (automatikus felismerés)
-- Új lemez, meglévő /home megtartása, vagy kézzel választott partíciók; ext4 / btrfs / xfs; GRUB + os-prober, témákkal
-- UEFI és régi, BIOS-os (legacy) gépek; gépspecifikus kernelparaméterek (pl. Dell Latitude E5410)
-- Pipálós extrák: LibreOffice, játékok (Steam…), VirtualBox, QEMU/KVM, Flatpak, Samba (Windows-hálózat), média, videó, FreeCAD,
-  fejlesztés, Ollama, nyomtató, automatikus heti frissítés – utólag is: `bluelight-apps`
-- Tűzfal (ufw), zram, sudo (root zárolva), magyar nyelv/billentyűzet alapból
+**Rendszer**
+- KDE Plasma / GNOME / XFCE / csak parancssor; NVIDIA / AMD / Intel driver (automatikus felismerés)
+- Új lemez, **meglévő /home megtartása**, vagy kézzel választott partíciók; ext4 / btrfs / xfs
+- GRUB + os-prober, témákkal (utólag is váltható); UEFI és **BIOS (legacy)**
+- Régi gépek: hardverfelismerés, gépspecifikus kernelparaméterek (pl. Dell Latitude E5410 → `nomodeset`), Broadcom wifi
+- Tűzfal (ufw), zram, sudo (wheel csoport; a root jelszavát is bekéri), magyar nyelv/billentyűzet alapból, SSD-trim, tükörlista-frissítés
 
+**Pipálós extrák** (telepítéskor, és utólag is: `bluelight-apps`)
+LibreOffice, játékok (Steam, Lutris, Wine…), VirtualBox, QEMU/KVM, Flatpak, Samba (Windows-hálózat), média, videó,
+FreeCAD, fejlesztés (Godot + Android SDK), Ollama, nyomtató (HP LaserJet M1005), Chrome/Brave, RustDesk, GLava,
+wxscreensaver, Flip óra, Hanabi élő háttér (GNOME), automatikus heti frissítés.
+Az extrák listája egyetlen fájlban él: [`src/data/files/extras.conf`](src/data/files/extras.conf).
+
+## Dokumentáció
+
+| Dokumentum | Tartalma |
+|---|---|
+| [docs/DESIGN.md](docs/DESIGN.md) | **Részletes tervezési és megvalósítási leírás**: mit hogyan és miért valósítottunk meg, kódmintákkal |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Rövid szerkezeti áttekintés |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Változásnapló |
 
 ## Fejlesztés
 
 ```bash
-bash tests/run.sh                                   # tesztek (lemez/internet nélkül)
+bash tests/run.sh      # tesztek: nem kell hozzájuk root, lemez vagy internet
 ```
 
-Szerkezet és elvek: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+A tesztek ellenőrzik a szintaxist, a modulok és a katalógus épségét, a hardverfelismerést, a naplótisztítást és a
+chroot-előkészítést. A GitHub Actions minden pusholásnál lefuttatja őket.
 
 ## Biztonság
 
-- A chroot-környezetfájl (install.env) a telepítés végén törlődik.
-- Az ISO-t tartalmazó lemezre soha nem telepít; törlés előtt megerősítést kér.
-- `curl | bash` kockázat csökkentése: rögzített kiadás (`BL_REF`) és `BL_SHA256`.
+- Az ISO-t tartalmazó lemezre soha nem telepít; a lemez törlése előtt összegzést mutat, és megerősítést kér (az alapértelmezett válasz a „nem").
+- A chroot-környezetfájl (`install.env`) és a segédszkriptek a telepítés végén törlődnek.
+- `curl | bash` kockázata: rögzített kiadás (`BL_REF`) és `BL_SHA256` ellenőrzés.
+- A felhasználói bemenet beíráskor ellenőrzött (felhasználónév, kernelparaméterek…), nem kerül `eval`-ba.
+- Bejövő forgalom tiltva; a Samba/Windows-hálózat csak a helyi (magán) hálózatok felől érhető el.
+
+## Naplók
+
+A telepített rendszeren: `/var/log/arch-install.log` (olvasható), `/var/log/arch-install.raw.log.gz` (nyers) és –
+csak ha volt figyelmeztetés – `/var/log/arch-install-warnings.txt`.
 
 Licenc: lásd a tároló beállításait.
-
-
-> **v0.2.0:** a telepítő a régi, bevált `arch-install` v3.50 moduláris újraírása (azonos funkciók és kinézet). Lásd `docs/ARCHITECTURE.md`.
-
-> **v0.4.0 – régi gépek:** BIOS (legacy) módú telepítés is (GPT lemezen automatikus BIOS boot partícióval, új EFI partíciónál UEFI-s
-> tartalékkal); hardverfelismerés (videókártya előre kijelölve, Broadcom wifi → `broadcom-wl-dkms`, régi Intelhez `libva-intel-driver`);
-> gépspecifikus kernelparaméterek (pl. **Dell Latitude E5410 → `nomodeset`**, a GRUB-ból natív 1280x800-as felbontással), a live rendszer
-> indításakor megadott paraméterek átvétele; a GRUB felbontása a kijelzőhöz igazodik (Full HD felett marad 1920x1080).
-> Új gép felvétele: `src/config.sh` → `KPARAM_QUIRKS`.
-
-> **v0.5.0 – automatikus frissítés:** új, választható extra (telepítőben és a bluelight-apps-ban is): „Automatikus frissítés
-> (hetente)”. Egy systemd időzítő hetente egyszer csendben lefuttatja a `pacman -Syu`-t (előtte a kulcstartót) és a Flatpak-frissítést –
-> csak hálózattal és töltőn (vagy 30% feletti akkuval), leállítás közben nem szakad félbe. Állapot: `/var/lib/bluelight/autoupdate-status`,
-> napló: `/var/log/bluelight-autoupdate.log`. Alapból kikapcsolva; nem IT-s felhasználók gépére ajánlott.
-> **v0.5.1:** asztali értesítés a frissítés elején és végén (kész / új kernel – újraindítás / hiba); ha éjjel futott, a következő
-> bejelentkezéskor jelenik meg (egyszer).
-
-> **v0.6.0 – Windows-hálózat és csiszolás:** Samba: a `Nyilvános` mappa megosztva (`\\gépnév\Nyilvános`), jobb klikkes
-> megosztás a fájlkezelőben (Thunar / Nautilus / Dolphin), Windows 10/11 hálózati felfedezés (`wsdd`) + tűzfalportok (csak a helyi hálózatok felől: 192.168/16, 10/8, 172.16/12, fe80::/10, fd00::/8); a hálózati
-> belépés a telepítéskor megadott felhasználónévvel és jelszóval. XFCE: Super+T terminál, Super+E saját mappa, Super+D asztal
-> (mint GNOME alatt). Automatikus frissítés: egyetlen értesítés (a „kész” felváltja a „folyamatban”-t); btrfs gyökérnél
-> frissítés előtti pillanatkép (`/.snapshots/autoupdate-*`, az utolsó 3 marad).

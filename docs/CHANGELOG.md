@@ -1,0 +1,31 @@
+# Változásnapló
+
+## v0.6.x – Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.6.5** Olvasható telepítési napló (vezérlőkódok és folyamatjelzők nélkül: ~8,8 MB → ~0,5 MB), a nyers napló tömörítve
+  (`arch-install.raw.log.gz`); a Hanabi építési naplója hiba esetén bekerül a naplóba.
+- **v0.6.4** Hanabi: tartalék-javítás GNOME 51-hez (nincs `Shell.GLSLEffect`).
+- **v0.6.3** Új extra: Hanabi élő háttérkép (GNOME), telepítve, de nincs bekapcsolva.
+- **v0.6.2** Samba/wsdd tűzfalszabályok csak a helyi (magán) hálózatokról.
+- **v0.6.1** Tűzfal: a szabályok `ufw allow`-val kerülnek be (a nyers `user.rules` sorokat az ufw nem mutatta/töltötte be).
+- **v0.6.0** Samba/Windows-hálózat (`\\gépnév\Nyilvános`, jobb klikkes megosztás, `wsdd`), XFCE gyorsbillentyűk
+  (Super+T/E/D), egyetlen frissítési értesítés, btrfs-pillanatkép frissítés előtt.
+
+## v0.5.x – Automatikus frissítés
+- **v0.5.1** Asztali értesítés a frissítés elején és végén; éjjel futott frissítésnél a következő bejelentkezéskor, egyszer.
+- **v0.5.0** Választható heti automatikus frissítés (systemd időzítő): csak hálózattal és töltőn (vagy 30% feletti akkuval).
+
+## v0.4.x – Régi gépek
+- **v0.4.2** Dell Latitude E5410: `nomodeset` (az `acpi=noirq` a 7.x kernelen nem elég).
+- **v0.4.1** Szöveges VGA-módban kisebb konzolbetű; a kernelparaméter-ablak nem állítja le a telepítőt.
+- **v0.4.0** BIOS (legacy) telepítés, hardverfelismerés, gépspecifikus kernelparaméterek, GRUB-felbontás a kijelzőhöz.
+
+## v0.3.x – Adatvezérelt extrák
+- **v0.3.1** Flip óra (`pbalee/flipclock-hack`) alapból felkerülő extra.
+- **v0.3.0** Egyetlen `extras.conf` a telepítő listájához, csomaglistákhoz, AUR-hoz és a `bluelight-apps` katalógushoz.
+
+## v0.2.0 – A régi script moduláris portja
+A régi, bevált `install.sh` (v3.50, [pbalee/arch-install](https://github.com/pbalee/arch-install)) sorról sorra átvéve,
+modulokra bontva. Azonos funkciók és kinézet.
+
+## v0.1.x – Alap
+Bootstrap, szerkezet, tesztek, CI. A v0.1 saját megvalósítása a v0.2-ben a régi, bevált kód portjára cserélődött.
