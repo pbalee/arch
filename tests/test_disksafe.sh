@@ -22,4 +22,10 @@ MODE=new; TARGET=/nem/letezik
 ( assert_targets_safe ) 2>/dev/null && t_fail "nem létező cél átment" || t_ok "nem létező cél elutasítva"
 MODE=existing; ESP_PART=/nem/letezik1; ROOT_PART=/nem/letezik2
 ( assert_targets_safe ) 2>/dev/null && t_fail "nem létező partíció átment" || t_ok "nem létező partíció elutasítva"
+# Sorrend: a végső ellenőrzés előtt nincs globális swapoff (különben az idegen aktív swap láthatatlan lenne)
+body=$(declare -f prepare_disks)
+[[ $body != *"swapoff -a"* ]] && t_ok "prepare_disks: nincs swapoff -a" || t_fail "prepare_disks: swapoff -a maradt"
+[[ $body == *release_own_mounts*assert_targets_safe* ]] && t_ok "sorrend: saját maradványok -> ellenőrzés" || t_fail "rossz sorrend"
+# Bootstrap: nincs exec (különben a takarító trap nem fut)
+! grep -qE '^exec ' install.sh && t_ok "install.sh: nincs exec, a trap lefut" || t_fail "install.sh: exec van"
 t_done

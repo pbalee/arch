@@ -29,6 +29,7 @@ aur_install() {
   (( $# )) || return 0
   local pkg AURENV='export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60;'
   say "AUR csomagok: $*"
+  say "Figyelem: az AUR közösségi (nem hivatalos) forrás, a csomagok építése alatt az ideiglenes építő felhasználó teljes sudót kap."
   builder_up
   # yay: az AUR-függőségeket (pl. a ProtonUp-Qt python-moduljait) is automatikusan feloldja
   if ! command -v yay >/dev/null 2>&1; then

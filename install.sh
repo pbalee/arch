@@ -19,7 +19,8 @@ die() { printf '\e[1;31m[HIBA]\e[0m %s\n' "$*" >&2; exit 1; }
 command -v curl >/dev/null && command -v tar >/dev/null || die "Hiányzik a curl vagy a tar."
 
 WORK=$(mktemp -d /tmp/bluelight.XXXXXX)
-trap 'rm -rf "$WORK/dl.tar.gz"' EXIT
+cleanup() { rm -rf "$WORK"; }
+trap cleanup EXIT
 
 printf 'Letöltés: %s\n' "$URL"
 curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -o "$WORK/dl.tar.gz" "$URL" \
@@ -35,4 +36,5 @@ fi
 
 tar -xzf "$WORK/dl.tar.gz" -C "$WORK" --strip-components=1 || die "A csomag kibontása nem sikerült."
 [[ -f $WORK/src/main.sh ]] || die "Hibás csomag: nincs src/main.sh."
-exec bash "$WORK/src/main.sh" "$@"
+# Nem exec: így a kilépéskor a trap letörli az egész ideiglenes könyvtárat. A telepítő a kilépési kódját visszaadja.
+bash "$WORK/src/main.sh" "$@"

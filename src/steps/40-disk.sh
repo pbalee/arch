@@ -15,7 +15,7 @@ assert_targets_safe() {
   case $MODE in
     new|keephome)
       [[ -b $TARGET ]] || die "A célmeghajtó ($TARGET) nem blokkeszköz."
-      dev_in_use "$TARGET" && die "A(z) $TARGET lemez vagy valamelyik partíciója használatban van (csatolva), nem törlöm." ;;
+      dev_in_use "$TARGET" && die "A(z) $TARGET lemez vagy valamelyik partíciója használatban van (csatolva / aktív swap), nem törlöm.\nHa swap: kapcsold ki (swapoff) és indítsd újra a telepítőt." ;;
     *)
       for dev in "$ESP_PART" "$ROOT_PART" ${HOME_PART:+"$HOME_PART"} ${SWAP_PART:+"$SWAP_PART"}; do
         [[ -b $dev ]] || die "A(z) $dev nem blokkeszköz."
@@ -25,10 +25,22 @@ assert_targets_safe() {
   return 0
 }
 
-prepare_disks() {
-  step "Előző csatolások és swap leválasztása"
-  swapoff -a 2>/dev/null || true
+# A telepítő SAJÁT korábbi (megszakadt) futásának maradványai: /mnt csatolások és az általa bekapcsolt swap.
+# Szándékosan NEM `swapoff -a`: egy a live rendszer által (pl. gpt-auto) aktivált, idegen swap így látszik a védelemnek.
+OWN_SWAP_FILE=/run/bluelight-swap
+release_own_mounts() {
+  local d
   umount -R /mnt 2>/dev/null || true
+  if [[ -f $OWN_SWAP_FILE ]]; then
+    while read -r d; do [[ -n $d ]] && swapoff "$d" 2>/dev/null; done < "$OWN_SWAP_FILE"
+    rm -f "$OWN_SWAP_FILE"
+  fi
+  return 0
+}
+
+prepare_disks() {
+  step "Előző csatolások és saját swap leválasztása"
+  release_own_mounts
   assert_targets_safe
 
   if [[ $MODE == new ]]; then
@@ -83,7 +95,7 @@ prepare_disks() {
   (( FORMAT_ESP )) && must mkfs.fat -F32 -n EFI "$ESP_PART"
   mkfs_any "$ROOT_FS" "$ROOT_PART" root
   if (( USE_HOME && FORMAT_HOME )); then mkfs_any "$HOME_FS" "$HOME_PART" home; fi
-  if (( USE_SWAP )); then must mkswap -L swap "$SWAP_PART"; must swapon "$SWAP_PART"; fi
+  if (( USE_SWAP )); then must mkswap -L swap "$SWAP_PART"; must swapon "$SWAP_PART"; echo "$SWAP_PART" >> "$OWN_SWAP_FILE"; fi
 
   step "Csatolás"
   must mount -o noatime "$ROOT_PART" /mnt

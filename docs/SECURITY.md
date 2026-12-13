@@ -1,11 +1,11 @@
-# Biztonsági áttekintés (v0.6.6)
+# Biztonsági áttekintés (v0.6.7)
 
 Forráskód-szintű átnézés három területen. Amit nem lehetett valódi telepítéssel ellenőrizni, azt külön jelzem.
 
 ## 1. Lemezkezelés
 **Védelmek:**
 - A célmeghajtó listájából kimarad a live ISO lemeze, a zram, a loop és az optikai eszköz; **v0.6.6 óta** minden csatolt vagy swapként használt lemez/partíció is (független a live-lemez felismerésétől).
-- Törlés előtt `assert_targets_safe` újra ellenőriz (blokkeszköz-e, nincs-e használatban) – hiba esetén `die`, mielőtt bármi sérülne.
+- Törlés előtt (és **még a swap leválasztása előtt** – globális `swapoff -a` nincs, csak a telepítő saját swapját kapcsolja ki) `assert_targets_safe` újra ellenőriz (blokkeszköz-e, nincs-e használatban) – hiba esetén `die`, mielőtt bármi sérülne.
 - Egyetlen összegző megerősítés, alapértelmezett **Nem**; kiírja a lemezt (modell, sorozatszám), és hogy mi formázódik / marad.
 - Minden romboló parancs `must`-on keresztül fut (hiba → leáll), nincs `|| true` a `sgdisk`/`mkfs`/`wipefs` hívásokon (az új partíciók előzetes `wipefs`-e kivételével).
 - Megtartott /home: csak a kijelölt (`DEL_PARTS`) partíciók törlődnek; a /home partíció UUID-ját a munka után újra ellenőrzi, eltérésnél leáll; a /home csak akkor formázódik, ha ezt külön kérted.

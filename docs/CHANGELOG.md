@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.6.x – Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.6.7** Lemezvédelem: a végső ellenőrzés előtt már nincs globális `swapoff -a` (az idegen, aktív swap így látszik a védelemnek; csak a telepítő saját swapját kapcsolja le); a bootstrap (`install.sh`) már nem `exec`-el, így az ideiglenes könyvtár törlődik; AUR-figyelmeztetés a telepítés közben; README-példa v0.6.7.
 - **v0.6.6** Biztonsági audit: csatolt / swapként használt lemez soha nem választható célnak (`dev_in_use`), és törlés előtt
   `assert_targets_safe` újraellenőrzi; a megerősítő ablak a lemez típusát és sorozatszámát is mutatja; SolidCraft ellenőrzőösszeg
   nélkül nem települ. Új: `docs/SECURITY.md`, `tests/test_disksafe.sh`.
