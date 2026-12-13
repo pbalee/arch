@@ -43,6 +43,7 @@ Az extrák listája egyetlen fájlban él: [`src/data/files/extras.conf`](src/da
 |---|---|
 | [docs/DESIGN.md](docs/DESIGN.md) | **Részletes tervezési és megvalósítási leírás**: mit hogyan és miért valósítottunk meg, kódmintákkal |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Rövid szerkezeti áttekintés |
+| [docs/SECURITY.md](docs/SECURITY.md) | Biztonsági áttekintés: lemezvédelem, jogosultságok, külső források, maradó kockázatok |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Változásnapló |
 
 ## Fejlesztés
@@ -56,10 +57,11 @@ chroot-előkészítést. A GitHub Actions minden pusholásnál lefuttatja őket.
 
 ## Biztonság
 
-- Az ISO-t tartalmazó lemezre soha nem telepít; a lemez törlése előtt összegzést mutat, és megerősítést kér (az alapértelmezett válasz a „nem").
+- Az ISO-t tartalmazó, valamint minden csatolt vagy swapként használt lemezre/partícióra soha nem telepít (a törlés előtt még egyszer ellenőriz); a megerősítő ablak a lemez típusát és sorozatszámát is mutatja; a lemez törlése előtt összegzést mutat, és megerősítést kér (az alapértelmezett válasz a „nem").
 - A chroot-környezetfájl (`install.env`) és a segédszkriptek a telepítés végén törlődnek.
 - `curl | bash` kockázata: rögzített kiadás (`BL_REF`) és `BL_SHA256` ellenőrzés.
 - A felhasználói bemenet beíráskor ellenőrzött (felhasználónév, kernelparaméterek…), nem kerül `eval`-ba.
+- Az AUR közösségi forrás: építés alatt az ideiglenes `builder` felhasználó teljes sudót kap (utána törlődik); a külső GitHub-források nincsenek commit-hashhez rögzítve. Részletek: [docs/SECURITY.md](docs/SECURITY.md).
 - Bejövő forgalom tiltva; a Samba/Windows-hálózat csak a helyi (magán) hálózatok felől érhető el.
 
 ## Naplók

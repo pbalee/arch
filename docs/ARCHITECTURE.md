@@ -13,8 +13,10 @@ src/chroot/                a célrendszerben futó modulok; a main.sh tölti be 
 src/data/files/            szó szerinti fájlok (konfigok, szkriptek, .desktop), extras.conf, patches/
   lib/bluelight/           a célon: lib.sh + parts/ (katalógus, AUR, extrák, KVM, nyomtató, automatikus frissítés)
   bin/bluelight-apps       utólagos telepítő/eltávolító, GRUB-téma váltó
-tests/                     szintaxis, modulok, katalógus, hardver, chroot-előkészítés, naplótisztítás
+tests/                     szintaxis, modulok, katalógus, hardver, chroot-előkészítés, naplótisztítás, lemezvédelem
 ```
 
 A célrendszerre kerül: `/usr/local/lib/bluelight/`, `/usr/local/share/bluelight/files/`, `/usr/local/bin/bluelight-apps`;
 a chroot-modulok ideiglenesen a `/root/bluelight-chroot/` alatt (a telepítés végén törlődnek).
+
+Biztonsági áttekintés: [SECURITY.md](SECURITY.md). Változások: [CHANGELOG.md](CHANGELOG.md).

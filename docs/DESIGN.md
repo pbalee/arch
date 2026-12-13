@@ -83,15 +83,15 @@ URL="https://github.com/${REPO}/archive/${REF}.tar.gz"
 ...
 curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -o "$WORK/dl.tar.gz" "$URL"
 ...
-exec bash "$WORK/src/main.sh" "$@"
+bash "$WORK/src/main.sh" "$@"      # nem exec, hogy a kilépési trap törölje a $WORK-öt
 ```
 
 Miért így?
 
-- **Rögzíthető verzió.** `BL_REF=v0.6.5` esetén mindig ugyanazt a (tesztelt) kódot kapod, nem azt, ami épp a `main` ágon van.
+- **Rögzíthető verzió.** `BL_REF=v0.6.7` esetén mindig ugyanazt a (tesztelt) kódot kapod, nem azt, ami épp a `main` ágon van.
 - **Ellenőrzőösszeg.** `BL_SHA256=<hash>`: eltérésnél leáll. Ez csökkenti a `curl | bash` kockázatát.
 - **Újrapróbálkozás.** `--retry-all-errors`: egy átmeneti hálózati hiba ne állítsa le az egészet.
-- **`exec`.** A bootstrap helyét átveszi a telepítő, nincs felesleges szülőfolyamat.
+- **Nincs `exec`.** A bootstrap szülőfolyamatként megvárja a telepítőt, így a `trap ... EXIT` a végén letörli az egész ideiglenes könyvtárat (kibontott forrással együtt), és a telepítő kilépési kódját adja tovább. (Korábban `exec` volt, ami miatt a takarítás nem futott le.)
 
 ## 4. Szerkezet: host és chroot
 
@@ -487,6 +487,25 @@ A Samba így a lakásban látszik, az internet felől zárva marad.
 **Jogosultságok.** A felhasználó a `wheel` csoporttal kap sudo-t (`/etc/sudoers.d/10-wheel`), emellett a szükséges
 csoportokba kerül (`storage`, `audio`, `video`, `libvirt`, `sambashare`…). A root jelszavát is bekéri a telepítő.
 
+**Lemezvédelem.** Három réteg, hogy ne törlődjön rossz lemez:
+
+1. a célok listájából kimarad a live ISO lemeze, a zram/loop/optikai eszköz, és minden **csatolt vagy swapként használt** lemez/partíció (`dev_in_use`);
+2. a megerősítő ablak kiírja a lemez modelljét és sorozatszámát, az alapértelmezett válasz „nem";
+3. közvetlenül a romboló lépések előtt `assert_targets_safe` újra ellenőriz, és hibánál `die`.
+
+```bash
+dev_in_use() { lsblk -nro MOUNTPOINTS "$1" 2>/dev/null | grep -q '[^[:space:]]'; }   # csatolva VAGY [SWAP]
+...
+release_own_mounts      # csak a telepítő SAJÁT maradványai (/mnt, saját swap)
+assert_targets_safe     # ... és csak utána az ellenőrzés
+```
+
+> **Buktató:** az első változat az ellenőrzés előtt `swapoff -a`-t futtatott, így az idegen, aktív swap láthatatlanná
+> vált a védelem számára. Most csak a telepítő által bekapcsolt swapot oldja fel (`/run/bluelight-swap` listából);
+> minden más aktív swap megállítja a törlést. A sorrendet a `test_disksafe.sh` őrzi.
+
+A részletes áttekintés (külső források, maradó kockázatok): [SECURITY.md](SECURITY.md).
+
 **Jelszavak.** A jelszó csak a memóriában van, és `chpasswd`-nak megy a csővezetéken, nem parancssori argumentumként
 (az `ps` listában látszana).
 
@@ -584,6 +603,7 @@ adatvezérelt szerkezet közvetlen előnye.
 | `test_hardware.sh` | videókártya- és wifi-felismerés, kernelparaméterek, GRUB-felbontás, a BIOS boot partíció helyének számítása |
 | `test_chroot.sh` | az `install.env` és a fájlok előkészítése egy hamis célkönyvtárba |
 | `test_cleanlog.sh` | a naplótisztítás: a lényeges sorok megmaradnak, a zaj kiszűrődik |
+| `test_disksafe.sh` | lemezvédelem: csatolt lemez / aktív swap felismerése (stubbolt `lsblk`), nem létező cél elutasítása, a védelem sorrendje, a bootstrap `exec`-mentessége |
 
 A teszt-segéd rövid, de elég:
 
