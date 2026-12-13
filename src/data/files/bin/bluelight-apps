@@ -21,7 +21,11 @@ source "$LIB"
 
 # Elemek: az extras.conf katalógusból (ugyanaz, mint a telepítőé), a megjelenítés sorrendje a fájl szerinti
 catalog_load "${BL_FILES:-/usr/local/share/bluelight/files}/extras.conf"
-IDS=(); for _id in "${CAT_IDS[@]}"; do cat_flag "$_id" apps && IDS+=("$_id"); done; unset _id
+IDS=(); for _id in "${CAT_IDS[@]}"; do
+  cat_flag "$_id" apps || continue
+  [[ $_id == hanabi ]] && ! command -v gnome-shell >/dev/null 2>&1 && continue   # csak GNOME-on
+  IDS+=("$_id")
+done; unset _id
 
 # def <id>  ->  LABEL, PAC (pacman), AUR (AUR), CHECK (csomagnév vagy /útvonal), POST (telepítés után), UNPOST (eltávolítás előtt)
 def() {
@@ -41,6 +45,7 @@ unpost_rustdesk(){ run systemctl disable --now rustdesk 2>/dev/null; }
 post_flatpak()   { run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; }
 unpost_solidcraft() { run rm -rf /opt/solidcraft /usr/local/bin/solidcraft /usr/share/applications/solidcraft.desktop; }
 unpost_terep2()  { run rm -rf /opt/terep2 /usr/share/applications/terep2.desktop; }
+unpost_hanabi()  { run rm -rf /usr/share/gnome-shell/extensions/hanabi-extension@jeffshee.github.io /usr/share/glib-2.0/schemas/io.github.jeffshee.hanabi-extension.gschema.xml; run glib-compile-schemas /usr/share/glib-2.0/schemas; }
 unpost_devtools(){ run rm -f /etc/profile.d/android-sdk.sh; }
 
 is_installed() {

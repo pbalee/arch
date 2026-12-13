@@ -21,6 +21,40 @@ install_flipclock() {
   builder_down
 }
 
+# Hanabi: élő (videó) háttérkép GNOME-ra – nincs az extensions.gnome.org-on, forrásból épül (meson + node), rendszerszinten települ.
+# GNOME 50-től a 'main' ág (TypeScript, csak Wayland), régebbinél a 'javascript' ág. Telepítve lesz, de NINCS bekapcsolva.
+# A kiterjesztés metadata-ja a shell-verziók között csak a hivatalosan támogatottat engedi; a gép verzióját hozzáírjuk.
+install_hanabi() {
+  command -v gnome-shell >/dev/null 2>&1 || return 0   # csak GNOME-on (telepítéskor és a bluelight-apps-ból is)
+  local uuid=hanabi-extension@jeffshee.github.io ver branch="main" tmp built=() p
+  ver=$(gnome-shell --version 2>/dev/null | grep -oE '[0-9]+' | head -1)
+  [[ -n $ver ]] || { warn "A Hanabi kimarad: a GNOME Shell verziója nem állapítható meg."; return 0; }
+  (( ver < 50 )) && branch="javascript"
+  say "Hanabi élő háttérkép (GNOME $ver, $branch ág)"
+  for p in meson nodejs npm; do pacman -Qq "$p" >/dev/null 2>&1 || built+=("$p"); done
+  pacman -S --needed --noconfirm clapper meson git >/dev/null 2>&1 || { warn "A Hanabi függőségeinek telepítése nem sikerült."; return 0; }
+  [[ $branch == main ]] && { pacman -S --needed --noconfirm nodejs npm >/dev/null 2>&1 || { warn "A Hanabi-hoz kell a nodejs/npm, nem sikerült."; return 0; }; }
+  tmp=$(mktemp -d)
+  if timeout 180 git clone --depth 1 -b "$branch" https://github.com/jeffshee/gnome-ext-hanabi.git "$tmp/src" >/dev/null 2>&1; then
+    # a használt GNOME-verzió hozzáírása a metadata-hoz (különben a shell „nem kompatibilis"-nak veszi)
+    find "$tmp/src" -name 'metadata.json*' -not -path '*/node_modules/*' -exec sed -i "s/\"shell-version\": *\[/\"shell-version\": [\"$ver\", /" {} +
+    ( cd "$tmp/src" || exit 1
+      if [[ $branch == main ]]; then
+        export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
+        timeout 600 npm install --no-audit --no-fund >/dev/null 2>&1 && npm run build >/dev/null 2>&1 || exit 1
+      fi
+      meson setup .build --prefix=/usr >/dev/null 2>&1 && ninja -C .build install >/dev/null 2>&1 ) \
+      && [[ -d /usr/share/gnome-shell/extensions/$uuid ]] \
+      || warn "A Hanabi telepítése nem sikerült."
+  else
+    warn "A Hanabi letöltése nem sikerült."
+  fi
+  rm -rf "$tmp"
+  # az építéshez kellett nodejs/npm/meson eltávolítása, ha nem voltak ott előtte (nem baj, ha mást is használ: akkor marad)
+  (( ${#built[@]} )) && pacman -Rns --noconfirm "${built[@]}" >/dev/null 2>&1
+  glib-compile-schemas /usr/share/glib-2.0/schemas >/dev/null 2>&1 || true
+}
+
 # Godot Android-exporthoz: SDK-csomagok (platform, build-tools, NDK, CMake), licencek, debug keystore, szerkesztő-beállítások
 godot_android_setup() {
   local h="/home/$I_USER" jdk=/usr/lib/jvm/java-17-openjdk sdk=/opt/android-sdk sm v f ks

@@ -77,6 +77,7 @@ ask_software() {
     # XFCE X11-en fut: ott az XScreenSaver kell, a Wayland-os wxscreensaver (swayidle) nem működne
     [[ $DE == xfce && $xid == wxscreensaver ]] && xstate=off
     [[ $DE != xfce && $xid == screensaver ]] && xstate=off
+    [[ $DE != gnome && $xid == hanabi ]] && continue   # csak GNOME-hoz való
     xargs+=("$xid" "$xtitle" "$xstate" "$xhelp")
   done
   EXTRAS=$(d --separate-output --no-tags --item-help --title "Extra csomagok és szolgáltatások" \
