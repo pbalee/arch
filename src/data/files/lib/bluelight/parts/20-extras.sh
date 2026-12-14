@@ -35,16 +35,17 @@ install_glava() {
   builder_down
 }
 
-# NVIDIA + Wayland: a Clapper (GStreamer EGL) a lejátszás indításakor összeomlik („gstglcolorconvert.c … code should not be reached”).
-# GLX-platformmal (XWayland) működik. Csak a Clapper indítását érinti (/usr/local/bin/clapper előbb van a PATH-ban), a Hanabit és más programokat nem.
+# NVIDIA + Wayland: a Clapper lejátszáskor összeomlik („gstglcolorconvert.c … code should not be reached”), a GST_GL_PLATFORM=glx pedig
+# „Failed to create GL context” hibát ad. Működő megoldás: a GTK OpenGL-jét kikapcsoljuk (GDK_DISABLE=gl, szoftveres rajzolás).
+# Csak a Clapper indítását érinti (/usr/local/bin/clapper előbb van a PATH-ban), a Hanabit és más programokat nem.
 clapper_nvidia_fix() {
   command -v clapper >/dev/null 2>&1 || return 0
   [[ ${I_GPU:-} == nvidia ]] || lsmod 2>/dev/null | grep -q '^nvidia ' || return 0
   mkdir -p /usr/local/bin
-  printf '%s\n' '#!/bin/sh' '# Bluelight: NVIDIA + Wayland alatt a Clapper csak GLX-szel indul el' \
-    'export GST_GL_PLATFORM="${GST_GL_PLATFORM:-glx}"' 'exec /usr/bin/clapper "$@"' > /usr/local/bin/clapper
+  printf '%s\n' '#!/bin/sh' '# Bluelight: NVIDIA + Wayland alatt a Clapper csak GTK-OpenGL nélkül játszik le' \
+    'export GDK_DISABLE="${GDK_DISABLE:+$GDK_DISABLE,}gl"' 'exec /usr/bin/clapper "$@"' > /usr/local/bin/clapper
   chmod 755 /usr/local/bin/clapper
-  say "Clapper: NVIDIA-hoz igazított indítás (GST_GL_PLATFORM=glx)"
+  say "Clapper: NVIDIA-hoz igazított indítás (GDK_DISABLE=gl)"
 }
 
 # Hanabi: élő (videó) háttérkép GNOME-ra – nincs az extensions.gnome.org-on, forrásból épül (meson + node), rendszerszinten települ.
