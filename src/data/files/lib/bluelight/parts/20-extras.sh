@@ -35,6 +35,18 @@ install_glava() {
   builder_down
 }
 
+# NVIDIA + Wayland: a Clapper (GStreamer EGL) a lejátszás indításakor összeomlik („gstglcolorconvert.c … code should not be reached”).
+# GLX-platformmal (XWayland) működik. Csak a Clapper indítását érinti (/usr/local/bin/clapper előbb van a PATH-ban), a Hanabit és más programokat nem.
+clapper_nvidia_fix() {
+  command -v clapper >/dev/null 2>&1 || return 0
+  [[ ${I_GPU:-} == nvidia ]] || lsmod 2>/dev/null | grep -q '^nvidia ' || return 0
+  mkdir -p /usr/local/bin
+  printf '%s\n' '#!/bin/sh' '# Bluelight: NVIDIA + Wayland alatt a Clapper csak GLX-szel indul el' \
+    'export GST_GL_PLATFORM="${GST_GL_PLATFORM:-glx}"' 'exec /usr/bin/clapper "$@"' > /usr/local/bin/clapper
+  chmod 755 /usr/local/bin/clapper
+  say "Clapper: NVIDIA-hoz igazított indítás (GST_GL_PLATFORM=glx)"
+}
+
 # Hanabi: élő (videó) háttérkép GNOME-ra – nincs az extensions.gnome.org-on, forrásból épül (meson + node), rendszerszinten települ.
 # GNOME 50-től a 'main' ág (TypeScript, csak Wayland), régebbinél a 'javascript' ág. Telepítve lesz, de NINCS bekapcsolva.
 # A kiterjesztés metadata-ja a shell-verziók között csak a hivatalosan támogatottat engedi; a gép verzióját hozzáírjuk.
@@ -47,6 +59,7 @@ install_hanabi() {
   say "Hanabi élő háttérkép (GNOME $ver, $branch ág)"
   for p in meson nodejs npm; do pacman -Qq "$p" >/dev/null 2>&1 || built+=("$p"); done
   pacman -S --needed --noconfirm clapper meson git >/dev/null 2>&1 || { warn "A Hanabi függőségeinek telepítése nem sikerült."; return 0; }
+  clapper_nvidia_fix
   [[ $branch == main ]] && { pacman -S --needed --noconfirm nodejs npm >/dev/null 2>&1 || { warn "A Hanabi-hoz kell a nodejs/npm, nem sikerült."; return 0; }; }
   tmp=$(mktemp -d)
   if timeout 180 git clone --depth 1 -b "$branch" https://github.com/jeffshee/gnome-ext-hanabi.git "$tmp/src" >/dev/null 2>&1; then
