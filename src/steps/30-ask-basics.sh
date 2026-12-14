@@ -86,15 +86,6 @@ ask_software() {
   if [[ $DE != xfce ]]; then
     EXTRAS=$(grep -vxE 'screensaver|profile' <<<"$EXTRAS")
   fi
-
-  # AUR-csomagok átnézése: csak akkor kérdezünk, ha a kijelölt extrák között van AUR-os (alapból NEM, a telepítés felügyelet nélkül fut)
-  AUR_REVIEW=0
-  local aid
-  for aid in $EXTRAS; do
-    [[ -n ${C_AUR[$aid]:-} ]] || continue
-    ynn "AUR-csomagok átnézése" "A kijelölt extrák között AUR-csomagok is vannak (közösségi, nem hivatalos forrás).\n\nÁtnézed a PKGBUILD-eket telepítés előtt?\n\nIGEN = a telepítés minden AUR-csomagnál (és függőségénél) megáll, megmutatja a PKGBUILD-et, és te döntesz. Ez lassabb és végig figyelned kell.\nNEM = felügyelet nélkül települ (alapértelmezett)." && AUR_REVIEW=1
-    break
-  done
 }
 declare -A XT=()
 has() { grep -qx "$1" <<<"$EXTRAS"; }
