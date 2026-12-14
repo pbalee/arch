@@ -51,7 +51,8 @@ build_package_list() {
   esac
 
   case $GPU in
-    nvidia) PKGS+=(nvidia-open nvidia-settings nvidia-utils lib32-nvidia-utils opencl-nvidia libva-nvidia-driver) ;;
+    # libva-nvidia-driver szándékosan nincs: a VLC/Clapper VA-API-n át hibázik vele (vaDeriveImage), a hardveres dekódolás VDPAU-n (nvidia-utils) működik
+    nvidia) PKGS+=(nvidia-open nvidia-settings nvidia-utils lib32-nvidia-utils opencl-nvidia) ;;
     amd)    PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon libva-mesa-driver) ;;
     # intel-media-driver: Broadwell és újabb; libva-intel-driver: a régebbi (pl. Arrandale/Sandy Bridge) videógyorsítás
     intel)  PKGS+=(mesa lib32-mesa intel-media-driver libva-intel-driver vulkan-intel lib32-vulkan-intel) ;;
