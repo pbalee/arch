@@ -4,6 +4,7 @@
 pkgname=glava
 pkgver=1.6.3
 pkgrel=1
+epoch=1   # a saját verzió mindig újabb, mint az AUR-os glava (nehogy a yay felülírja)
 pkgdesc='OpenGL audio spectrum visualizer (Bluelight, rögzített forrás)'
 arch=('x86_64')
 url='https://github.com/pbalee/glava'

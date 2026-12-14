@@ -31,6 +31,10 @@ install_glava() {
   chown -R builder:builder "$d"
   runuser -l builder -c "export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60; cd $d && timeout 1800 makepkg -si --noconfirm --needed" \
     || warn "A GLava telepítése nem sikerült."
+  # Az AUR-ban is van „glava”: a yay-frissítés ne írja felül a saját (rögzített forrású) változatot
+  if pacman -Qq glava >/dev/null 2>&1 && ! grep -qE '^IgnorePkg[[:space:]]*=.*\bglava\b' /etc/pacman.conf; then
+    sed -i '/^\[options\]/a IgnorePkg = glava' /etc/pacman.conf
+  fi
   rm -rf "$d"
   builder_down
 }
