@@ -12,7 +12,7 @@ depends=('libpulse' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'pulse-nativ
 # a meson/ninja az AUR-os PKGBUILD-ből hiányzott (a Makefile meson-t hív) – ezért épült le náluk, de egy tiszta rendszeren nem
 makedepends=('git' 'libpulse' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'python' 'meson' 'ninja')
 _repo=pbalee/glava            # saját fork (a wacossusca34/glava másolata)
-_commit=80c59614d3417dee8ced634ba13d485647748925   # = upstream v1.6.3 (094dec9) + glad beolvasztva + új GCC-hez szükséges include-javítások (glfft)
+_commit=2cee755652e16742fa03b819e6cd8e028a6a5720   # = upstream v1.6.3 (094dec9) + glad beolvasztva + új GCC-hez szükséges javítások (glfft include-ok, -fno-common extern)
 source=("glava::git+https://github.com/${_repo}.git#commit=${_commit}")
 sha256sums=('SKIP')   # a git-forrást a commit-hash rögzíti
 

@@ -11,7 +11,7 @@ Az Arch telepítő ISO-ról indítva fut; egy átlagos gépen 7–10 perc alatt 
 Az Arch telepítő ISO-n, rootként (hálózattal). **Ajánlott: a rögzített, kipróbált kiadás** – a tartalma nem változik meg a háttérben:
 
 ```bash
-BL_REF=v0.7.2 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.7.2/install.sh)
+BL_REF=v0.7.3 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.7.3/install.sh)
 ```
 
 Fejlesztéshez / kipróbáláshoz a legfrissebb állapot (a `main` ág, ami minden új változtatással módosul):
@@ -20,7 +20,7 @@ Fejlesztéshez / kipróbáláshoz a legfrissebb állapot (a `main` ág, ami mind
 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/main/install.sh)
 ```
 
-*Haladóknak (opcionális):* `BL_SHA256=<hash>` – a letöltött csomag ellenőrzőösszege; eltérésnél a telepítő leáll. Az indító minden futáskor kiírja a hash-t tájékoztatásul, a kiadás hash-ét ezzel számolhatod ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.7.2.tar.gz | sha256sum`. Saját gépekhez nem szükséges.
+*Haladóknak (opcionális):* `BL_SHA256=<hash>` – a letöltött csomag ellenőrzőösszege; eltérésnél a telepítő leáll. Az indító minden futáskor kiírja a hash-t tájékoztatásul, a kiadás hash-ét ezzel számolhatod ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.7.3.tar.gz | sha256sum`. Saját gépekhez nem szükséges.
 
 ## Mit tud
 
@@ -59,7 +59,7 @@ chroot-előkészítést. A GitHub Actions minden pusholásnál lefuttatja őket.
 
 - Az ISO-t tartalmazó, valamint minden csatolt vagy swapként használt lemezre/partícióra soha nem telepít (a törlés előtt még egyszer ellenőriz); a megerősítő ablak a lemez típusát és sorozatszámát is mutatja; a lemez törlése előtt összegzést mutat, és megerősítést kér (az alapértelmezett válasz a „nem").
 - A chroot-környezetfájl (`install.env`) és a segédszkriptek a telepítés végén törlődnek.
-- `curl | bash` kockázata: használj rögzített kiadást (`BL_REF=v0.7.2`); az opcionális `BL_SHA256` ellenőrzés haladóknak való.
+- `curl | bash` kockázata: használj rögzített kiadást (`BL_REF=v0.7.3`); az opcionális `BL_SHA256` ellenőrzés haladóknak való.
 - A felhasználói bemenet beíráskor ellenőrzött (felhasználónév, kernelparaméterek…), nem kerül `eval`-ba.
 - AUR-csomagok PKGBUILD-jének átnézése telepítés előtt **választható** (a telepítő rákérdez, ha van AUR-os extra; alapból nem). Az AUR közösségi forrás: építés alatt az ideiglenes `builder` felhasználó teljes sudót kap (utána törlődik); a külső GitHub-források nincsenek commit-hashhez rögzítve. Részletek: [docs/SECURITY.md](docs/SECURITY.md).
 - Bejövő forgalom tiltva; a Samba/Windows-hálózat csak a helyi (magán) hálózatok felől érhető el.

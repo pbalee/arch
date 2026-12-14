@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.7 / v0.6.x – AUR-átnézés, biztonság, Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.7.3** GLava: a `glava_abort` / `glava_return` a fejlécben `extern` lett (a GCC 10+ `-fno-common` miatt „multiple definition” linkelési hiba volt). A PKGBUILD a fork `2cee755` commitjára mutat.
 - **v0.7.2** GLava: a forkban (`80c5961`) a `glfft` forrásai hiányzó `#include <cstdint>` / `<stdexcept>` / `<cstdio>` sorokat kaptak, mert a GCC 16 már nem húzza be őket magától (`uint8_t was not declared`). A PKGBUILD erre a commitra mutat.
 - **v0.7.1** GLava javítás: a build `meson`-t igényel, ami az AUR-os PKGBUILD makedepends-éből hiányzott (egy tiszta rendszeren `meson: Nincs ilyen fájl` hibával állt meg); a PKGBUILD most `meson` + `ninja` build-függőséget kér, és helyi `v1.6.3` címkét hoz létre (a meson a verziót a `git describe`-ból veszi).
 - **(v0.7.0 után, csak dokumentáció)** a README a rögzített kiadást ajánlja, a `BL_SHA256` opcionális, haladóknak szóló megjegyzés.
