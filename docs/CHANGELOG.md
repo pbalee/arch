@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.7 / v0.6.x – AUR-átnézés, biztonság, Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.7.2** GLava: a forkban (`80c5961`) a `glfft` forrásai hiányzó `#include <cstdint>` / `<stdexcept>` / `<cstdio>` sorokat kaptak, mert a GCC 16 már nem húzza be őket magától (`uint8_t was not declared`). A PKGBUILD erre a commitra mutat.
 - **v0.7.1** GLava javítás: a build `meson`-t igényel, ami az AUR-os PKGBUILD makedepends-éből hiányzott (egy tiszta rendszeren `meson: Nincs ilyen fájl` hibával állt meg); a PKGBUILD most `meson` + `ninja` build-függőséget kér, és helyi `v1.6.3` címkét hoz létre (a meson a verziót a `git describe`-ból veszi).
 - **(v0.7.0 után, csak dokumentáció)** a README a rögzített kiadást ajánlja, a `BL_SHA256` opcionális, haladóknak szóló megjegyzés.
 - **v0.7.0** Választható AUR-átnézés: ha a kijelölt extrák között van AUR-os, a telepítő rákérdez (alapból NEM), hogy átnézed-e a PKGBUILD-eket. Igen esetén a yay `--diffmenu`-vel, `--noconfirm` nélkül, interaktívan fut (a függőségeknél is). A `bluelight-apps` is felajánlja. Új: `tests/test_aurreview.sh`.
