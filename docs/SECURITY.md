@@ -1,4 +1,4 @@
-# Biztonsági áttekintés (v0.7.0)
+# Biztonsági áttekintés (v0.7.1)
 
 Forráskód-szintű átnézés három területen. Amit nem lehetett valódi telepítéssel ellenőrizni, azt külön jelzem.
 

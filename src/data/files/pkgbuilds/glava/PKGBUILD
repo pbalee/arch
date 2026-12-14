@@ -9,11 +9,18 @@ arch=('x86_64')
 url='https://github.com/pbalee/glava'
 license=('GPL3')
 depends=('libpulse' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'pulse-native-provider' 'x-server')
-makedepends=('git' 'libpulse' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'python')
+# a meson/ninja az AUR-os PKGBUILD-ből hiányzott (a Makefile meson-t hív) – ezért épült le náluk, de egy tiszta rendszeren nem
+makedepends=('git' 'libpulse' 'libx11' 'libxcomposite' 'libxext' 'libxrender' 'python' 'meson' 'ninja')
 _repo=pbalee/glava            # saját fork (a wacossusca34/glava másolata)
 _commit=ed3f9a571b6c09bc6ed33b0ebfa1d44eb0dc4e23   # = upstream v1.6.3 (094dec9) + a glad almodul beolvasztva (nincs külső függőség)
 source=("glava::git+https://github.com/${_repo}.git#commit=${_commit}")
 sha256sums=('SKIP')   # a git-forrást a commit-hash rögzíti
+
+prepare() {
+  cd glava
+  # A meson.build `git describe --tags`-ból veszi a verziót; a forkban nincs címke, ezért helyben létrehozzuk
+  git tag -f "v${pkgver}" >/dev/null
+}
 
 build() {
   cd glava
