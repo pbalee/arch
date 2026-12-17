@@ -143,11 +143,9 @@ GEOF
   return 0
 }
 
-# Terep2 (Godot, Linux): a Google Drive-ról -> /opt/terep2. Ha a letöltött mappában nincsenek meg az eredeti
-# adatfájlok (.PCX), azokat a GitHub-repóból pótolja (a Godot-változat az exe mellől olvassa őket).
+# Terep2 (Godot, Linux): a Google Drive-ról -> /opt/terep2. A pálya és az autó a játékba van építve.
 install_terep2() {
   local gid=11q6sYZ39WIHwkniY0DPoelaIKVqbR13L tmp bin
-  local url="https://github.com/${I_GH_USER}/Terep2/archive/refs/heads/main.tar.gz"
   say "Terep2"
   tmp=$(mktemp -d)
   if pacman -S --needed --noconfirm python-pip >/dev/null 2>&1 \
@@ -161,11 +159,6 @@ install_terep2() {
       chmod +x "$bin" /opt/terep2/*.sh 2>/dev/null
       local sh; sh=$(find /opt/terep2 -maxdepth 1 -type f -name '*.sh' | sort -V | tail -n1)
       [[ -n $sh ]] && bin=$sh   # a legfrissebb .sh indító, ha van ilyen
-      if [[ -z $(find /opt/terep2 -maxdepth 1 -iname '*.pcx' | head -n1) ]] \
-         && curl -fsSL -o "$tmp/t.tgz" "$url"; then
-        tar -xzf "$tmp/t.tgz" -C /opt/terep2 --strip-components=2 --skip-old-files --wildcards '*/terep2/*' \
-          || warn "Az eredeti Terep2 adatfájlok pótlása nem sikerült."
-      fi
       local runner=''; [[ $bin == *.sh ]] && runner='bash '
       cat > /usr/share/applications/terep2.desktop <<TEOF
 [Desktop Entry]
