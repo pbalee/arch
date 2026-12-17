@@ -69,4 +69,4 @@ chroot-előkészítést. A GitHub Actions minden pusholásnál lefuttatja őket.
 A telepített rendszeren: `/var/log/arch-install.log` (olvasható), `/var/log/arch-install.raw.log.gz` (nyers) és –
 csak ha volt figyelmeztetés – `/var/log/arch-install-warnings.txt`.
 
-Licenc: lásd a tároló beállításait.
+Licenc: MIT, lásd a [LICENSE](LICENSE) fájlt.
