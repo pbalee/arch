@@ -170,7 +170,7 @@ Icon=applications-games
 Terminal=false
 Categories=Game;
 TEOF
-      say "Terep2 (Godot, Linux) telepítve"
+      say "Dombjáró (Godot, Linux) telepítve"
     else
       warn "A Drive-mappában nincs .x86_64 fájl."
     fi
