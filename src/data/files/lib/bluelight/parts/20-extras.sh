@@ -143,10 +143,10 @@ GEOF
   return 0
 }
 
-# Terep2 (Godot, Linux): a Google Drive-ról -> /opt/terep2. A pálya és az autó a játékba van építve.
+# Dombjáró (korábban Terep2; Godot, Linux): a Google Drive-ról -> /opt/terep2. A pálya és az autó a játékba van építve.
 install_terep2() {
   local gid=11q6sYZ39WIHwkniY0DPoelaIKVqbR13L tmp bin
-  say "Terep2"
+  say "Dombjáró"
   tmp=$(mktemp -d)
   if pacman -S --needed --noconfirm python-pip >/dev/null 2>&1 \
      && python -m venv "$tmp/venv" && timeout 300 "$tmp/venv/bin/pip" -q install gdown >/dev/null 2>&1 \
@@ -163,7 +163,7 @@ install_terep2() {
       cat > /usr/share/applications/terep2.desktop <<TEOF
 [Desktop Entry]
 Type=Application
-Name=Terep2
+Name=Dombjáró
 Comment=Terepjáró
 Exec=sh -c 'cd /opt/terep2 && exec $runner"$bin"'
 Icon=applications-games
