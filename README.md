@@ -8,7 +8,26 @@ Az Arch telepítő ISO-ról indítva fut; egy átlagos gépen 7–10 perc alatt 
 
 ## Indítás
 
-Az Arch telepítő ISO-n, rootként (hálózattal). **Ajánlott: a rögzített, kipróbált kiadás** – a tartalma nem változik meg a háttérben:
+Az Arch telepítő ISO-n, rootként (hálózattal).
+
+**Hálózat.** Vezetékes kapcsolatnál nincs teendő, az ISO magától csatlakozik. **Wifi-nél** előbb csatlakozz az ISO-n lévő `iwctl` (iwd) programmal:
+
+```bash
+iwctl                                   # interaktív mód indul: [iwd]#
+device list                             # a wifi-kártya neve (pl. wlan0); ha "Powered: off", lásd lent
+station wlan0 scan
+station wlan0 get-networks              # elérhető hálózatok listája
+station wlan0 connect "A-Wifi-Neve"     # kéri a jelszót
+exit
+ping -c 3 archlinux.org                 # ha válaszol, van internet
+```
+
+Egy sorban, interaktív mód nélkül: `iwctl --passphrase "JELSZÓ" station wlan0 connect "A-Wifi-Neve"`.
+Rejtett nevű hálózat: `station wlan0 connect-hidden "A-Wifi-Neve"`.
+Ha a kártya ki van kapcsolva (`Powered: off`) vagy zárolt: `rfkill unblock all`, majd `iwctl device wlan0 set-property Powered on`.
+Telefonos hotspot is megfelel. (Néhány régi Broadcom wifi-kártya az ISO-n nem működik: ott vezetékes kapcsolat vagy USB-s hálózati megosztás kell a telepítéshez; a telepített rendszerbe a telepítő felrakja az illesztőt.)
+
+**Ajánlott: a rögzített, kipróbált kiadás** – a tartalma nem változik meg a háttérben:
 
 ```bash
 BL_REF=v0.7.5 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.7.5/install.sh)

@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.7 / v0.6.x –  biztonság, Windows-hálózat, tűzfal, Hanabi, napló
+- **(v0.7.5 után, csak dokumentáció)** a README „Indítás” része a wifi-hez csatlakozást is leírja (`iwctl`).
 - **v0.7.5** A saját GLava ne frissüljön az AUR-os verzióra: a PKGBUILD `epoch=1`-et kapott, a telepítő pedig `IgnorePkg = glava` sort tesz a `/etc/pacman.conf`-ba (a pacman és a yay is betartja). Továbbá: Clapper NVIDIA + Wayland alatt: az alkalmazás lejátszáskor összeomlott (GStreamer-GL `gstglcolorconvert.c: code should not be reached`). A `GST_GL_PLATFORM=glx` „Failed to create GL context” hibát adott, a `GDK_DISABLE=gl` (szoftveres GTK-rajzolás) működik. NVIDIA videókártyánál a telepítő egy `/usr/local/bin/clapper` indítószkriptet tesz fel, amely így indítja a Clappert (a Hanabit és más programokat nem érinti). Ezen felül NVIDIA:
 - **v0.7.4** Az AUR-csomagok választható PKGBUILD-átnézése (v0.7.0) kikerült: a telepítő nem kérdez rá, az `I_AUR_REVIEW` változó és a `tests/test_aurreview.sh` megszűnt. Az AUR-csomagok felügyelet nélkül települnek, az építés előtti figyelmeztetés marad.
 - **v0.7.3** GLava: a `glava_abort` / `glava_return` a fejlécben `extern` lett (a GCC 10+ `-fno-common` miatt „multiple definition” linkelési hiba volt). A PKGBUILD a fork `2cee755` commitjára mutat.
