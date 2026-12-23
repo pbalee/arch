@@ -19,8 +19,9 @@ finish() {
   local usb_txt="\Z1\ZbHÚZD KI A TELEPÍTŐ PENDRIVE-OT,\Zn majd indítsd újra a gépet."
   (( ${USB_ASKED:-0} )) && usb_txt="A pendrive-ot már kihúztad.\n\nIndítsuk újra a gépet most?"
   (( ${USB_ASKED:-0} )) || usb_txt+="\n\n(Ha a pendrive bent volt a telepítés alatt, a GRUB-menüben megjelenhet egy felesleges bejegyzés róla;\n a pendrive nélkül futtatott \Zbsudo grub-mkconfig -o /boot/grub/grub.cfg\Zn eltünteti.)"
+  (( ${USB_TARGET:-0} )) && usb_txt+="\n\nAz új rendszer az USB-s meghajtón van: a gép boot menüjéből indítsd (F8 / F11 / F12 / Esc). Az alapértelmezett indítás nem változott."
   if dialog --colors --backtitle "$BACKTITLE" --title "KÉSZ" --yes-label "Újraindítás" --no-label "Kilépés" \
-       --yesno "\Z2\ZbA telepítés elkészült!\Zn  (időtartam: $dur)\n\n$usb_txt" 14 70; then
+       --yesno "\Z2\ZbA telepítés elkészült!\Zn  (időtartam: $dur)\n\n$usb_txt" $(( ${USB_TARGET:-0} ? 19 : 14 )) 70; then
     reboot
   fi
 }

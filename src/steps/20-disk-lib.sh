@@ -14,13 +14,21 @@ dev_in_use() { lsblk -nro MOUNTPOINTS "$1" 2>/dev/null | grep -q '[^[:space:]]';
 # Egy lsblk-oszlop lekérése eval nélkül (a címke/modell lehet bármi)
 lsf() { lsblk -dnpo "$1" "$2" 2>/dev/null | head -n1 | sed 's/[[:space:]]*$//'; }
 
+# USB-s meghajtó-e? (külső SSD, pendrive) Az lsblk TRAN oszlopa, tartalékként a sysfs-útvonal dönt.
+is_usb_disk() {
+  [[ -n ${1:-} ]] || return 1
+  [[ $(lsf TRAN "$1") == usb ]] && return 0
+  [[ $(readlink -f "/sys/class/block/${1##*/}" 2>/dev/null) =~ /usb[0-9]+/ ]]
+}
+usb_tag() { is_usb_disk "$1" && printf '[USB]  '; return 0; }
+
 list_disks() {
   local live dev
   live=$(live_disk_name)
   while read -r dev; do
     [[ -n $live && ${dev##*/} == "$live" ]] && continue
     dev_in_use "$dev" && continue
-    printf '%s\n%s\n' "$dev" "$(lsf SIZE "$dev")  $(lsf MODEL "$dev")"
+    printf '%s\n%s\n' "$dev" "$(usb_tag "$dev")$(lsf SIZE "$dev")  $(lsf MODEL "$dev")"
   done < <(lsblk -dpnro NAME,TYPE | awk '$2=="disk" && $1 !~ /zram|\/loop|\/sr[0-9]/ {print $1}')
 }
 
@@ -33,7 +41,7 @@ list_parts() {
     [[ -n $live && ${parent##*/} == "$live" ]] && continue
     [[ " ${USED_PARTS[*]-} " == *" $dev "* ]] && continue
     dev_in_use "$dev" && continue
-    printf '%s\n%s\n' "$dev" "$(lsf SIZE "$dev")  $(lsf FSTYPE "$dev")  $(lsf LABEL "$dev")"
+    printf '%s\n%s\n' "$dev" "$(usb_tag "$parent")$(lsf SIZE "$dev")  $(lsf FSTYPE "$dev")  $(lsf LABEL "$dev")"
   done < <(lsblk -pnro NAME,TYPE | awk '$2=="part"{print $1}')
 }
 

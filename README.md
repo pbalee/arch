@@ -30,7 +30,7 @@ Telefonos hotspot is megfelel. (Néhány régi Broadcom wifi-kártya az ISO-n ne
 **Ajánlott: a rögzített, kipróbált kiadás** – a tartalma nem változik meg a háttérben:
 
 ```bash
-BL_REF=v0.7.5 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.7.5/install.sh)
+BL_REF=v0.7.6 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/v0.7.6/install.sh)
 ```
 
 Fejlesztéshez / kipróbáláshoz a legfrissebb állapot (a `main` ág, ami minden új változtatással módosul):
@@ -39,7 +39,19 @@ Fejlesztéshez / kipróbáláshoz a legfrissebb állapot (a `main` ág, ami mind
 bash <(curl -fsSL https://raw.githubusercontent.com/pbalee/arch/main/install.sh)
 ```
 
-*Haladóknak (opcionális):* `BL_SHA256=<hash>` – a letöltött csomag ellenőrzőösszege; eltérésnél a telepítő leáll. Az indító minden futáskor kiírja a hash-t tájékoztatásul, a kiadás hash-ét ezzel számolhatod ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.7.5.tar.gz | sha256sum`. Saját gépekhez nem szükséges.
+*Haladóknak (opcionális):* `BL_SHA256=<hash>` – a letöltött csomag ellenőrzőösszege; eltérésnél a telepítő leáll. Az indító minden futáskor kiírja a hash-t tájékoztatásul, a kiadás hash-ét ezzel számolhatod ki: `curl -fsSL https://github.com/pbalee/arch/archive/v0.7.6.tar.gz | sha256sum`. Saját gépekhez nem szükséges.
+
+## Telepítés USB-s SSD-re
+
+Válaszd az „ÚJ partíciós tábla egy lemezen” módot, és a listából az `[USB]` jelölésű meghajtót. A telepítő ilyenkor:
+
+- csak a kiválasztott meghajtót particionálja és formázza, a többi lemezt nem;
+- a GRUB-ot csak az USB-s meghajtóra teszi (UEFI-nél `EFI/BOOT/BOOTX64.EFI`), és **nem ír az alaplap boot-bejegyzéseibe (NVRAM)**.
+  Enélkül a `grub-install` törölné a belső rendszer azonos nevű `GRUB` bejegyzését;
+- a gép így alapból ugyanazt indítja, mint eddig. Az USB-s rendszer a boot menüből indítható (bekapcsoláskor F8 / F11 / F12 / Esc, géptől függ).
+
+Jó tudni: az „extra meghajtók” extra az USB-s rendszerbe is írhatóan felcsatolja a Games és Download meghajtót (nem formázza); ha nem
+kell, vedd ki a pipát. A rendszer ahhoz a géphez készül, amelyiken telepíted (videódriver, initramfs), más gépen nem biztos, hogy elindul.
 
 ## Mit tud
 
@@ -78,7 +90,7 @@ chroot-előkészítést. A GitHub Actions minden pusholásnál lefuttatja őket.
 
 - Az ISO-t tartalmazó, valamint minden csatolt vagy swapként használt lemezre/partícióra soha nem telepít (a törlés előtt még egyszer ellenőriz); a megerősítő ablak a lemez típusát és sorozatszámát is mutatja; a lemez törlése előtt összegzést mutat, és megerősítést kér (az alapértelmezett válasz a „nem").
 - A chroot-környezetfájl (`install.env`) és a segédszkriptek a telepítés végén törlődnek.
-- `curl | bash` kockázata: használj rögzített kiadást (`BL_REF=v0.7.5`); az opcionális `BL_SHA256` ellenőrzés haladóknak való.
+- `curl | bash` kockázata: használj rögzített kiadást (`BL_REF=v0.7.6`); az opcionális `BL_SHA256` ellenőrzés haladóknak való.
 - A felhasználói bemenet beíráskor ellenőrzött (felhasználónév, kernelparaméterek…), nem kerül `eval`-ba.
 - Az AUR közösségi forrás: építés alatt az ideiglenes `builder` felhasználó teljes sudót kap (utána törlődik); a külső GitHub-források nincsenek commit-hashhez rögzítve. Részletek: [docs/SECURITY.md](docs/SECURITY.md).
 - Bejövő forgalom tiltva; a Samba/Windows-hálózat csak a helyi (magán) hálózatok felől érhető el.

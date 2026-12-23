@@ -1,4 +1,31 @@
 # shellcheck shell=bash
+# GRUB telepítése UEFI módban; 0 = legalább egy módon sikerült
+grub_install_uefi() {
+  local ok_grub=0
+  # USB-s cél: CSAK a fallback útvonal, NVRAM nélkül. A --bootloader-id=GRUB bejegyzés írása törölné az alaplapból a
+  # gép belső rendszerének azonos nevű "GRUB" bejegyzését, és a gép alapból az USB-s meghajtót keresné.
+  if [[ ${I_USB_TARGET:-0} == 1 ]]; then
+    local fb="$I_ESP/EFI/BOOT/BOOTX64.EFI"
+    say "USB-s meghajtó: a GRUB csak erre kerül, az alaplap boot-bejegyzései nem változnak"
+    # Megtartott EFI partíción lehet már indítófájl: másolat készül róla
+    [[ -f $fb && ! -f $fb.bak ]] && { cp "$fb" "$fb.bak" || warn "A korábbi BOOTX64.EFI mentése nem sikerült."; }
+    grub-install --target=x86_64-efi --efi-directory="$I_ESP" --removable --no-nvram --recheck && return 0
+    warn "grub-install (USB-s meghajtó) nem sikerült."
+    return 1
+  fi
+  # 1) rendes NVRAM-bejegyzéssel
+  if grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --recheck; then ok_grub=1
+  else warn "grub-install (NVRAM-bejegyzéssel) nem sikerült."; fi
+  # 2) fallback útvonal (EFI/BOOT/BOOTX64.EFI): új ESP-nél, vagy ha az 1) elhasalt.
+  #    Meglévő (pl. Windows-os) ESP-n NEM írjuk felül a közös fallback fájlt.
+  #    (Egyes régi gépek – pl. Dell Latitude E-sorozat – elfelejtik az NVRAM-bejegyzést; a fallback útvonalat így is megtalálják.)
+  if [[ $I_ESP_FORMATTED == 1 || $ok_grub == 0 ]]; then
+    grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --removable --recheck && ok_grub=1 \
+      || warn "grub-install --removable sem sikerült."
+  fi
+  (( ok_grub ))
+}
+
 phase1() {
   say "Idő, nyelv, billentyűzet, konzol betűtípus ($I_FONT), gépnév"
   ln -sf "/usr/share/zoneinfo/$I_TZ" /etc/localtime
@@ -234,16 +261,7 @@ EOF
     fi
   else
     say "GRUB telepítése (UEFI)"
-    # 1) rendes NVRAM-bejegyzéssel
-    if grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --recheck; then ok_grub=1
-    else warn "grub-install (NVRAM-bejegyzéssel) nem sikerült."; fi
-    # 2) fallback útvonal (EFI/BOOT/BOOTX64.EFI): új ESP-nél, vagy ha az 1) elhasalt.
-    #    Meglévő (pl. Windows-os) ESP-n NEM írjuk felül a közös fallback fájlt.
-    #    (Egyes régi gépek – pl. Dell Latitude E-sorozat – elfelejtik az NVRAM-bejegyzést; a fallback útvonalat így is megtalálják.)
-    if [[ $I_ESP_FORMATTED == 1 || $ok_grub == 0 ]]; then
-      grub-install --target=x86_64-efi --efi-directory="$I_ESP" --bootloader-id=GRUB --removable --recheck && ok_grub=1 \
-        || warn "grub-install --removable sem sikerült."
-    fi
+    grub_install_uefi && ok_grub=1
   fi
   grub-mkconfig -o "$grub_dir/grub.cfg"
   mountpoint -q /run/udev && umount /run/udev

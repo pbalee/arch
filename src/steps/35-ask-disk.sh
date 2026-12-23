@@ -20,6 +20,20 @@ ask_disk() {
   # BIOS-os GRUB: erre a lemezre kerül (új / keephome: a céllemez; meglévő partícióknál a boot partíció lemeze)
   if [[ -n $TARGET ]]; then GRUB_DISK=$TARGET
   else GRUB_DISK=/dev/$(lsblk -no PKNAME "$ESP_PART" 2>/dev/null | head -n1); fi
+
+  # USB-s cél: a rendszerindító csak magára a meghajtóra kerül, az alaplap UEFI-bejegyzései (NVRAM) nem változnak
+  USB_TARGET=0
+  if is_usb_disk "$GRUB_DISK"; then
+    USB_TARGET=1
+    msg "USB-s meghajtó" "A rendszerindító erre az USB-s meghajtóra kerül: $GRUB_DISK
+
+Mit jelent ez?
+ - A GRUB csak az USB-s meghajtóra települ (UEFI: EFI/BOOT/BOOTX64.EFI).
+ - Az alaplap rendszerindító bejegyzéseihez a telepítő NEM nyúl:
+   a gép alapból ugyanazt indítja, mint eddig.
+ - Az USB-s rendszert a gép boot menüjéből indíthatod
+   (bekapcsoláskor F8 / F11 / F12 / Esc, géptől függ)."
+  fi
 }
 
 ask_disk_new() {
@@ -225,6 +239,7 @@ confirm_all() {
   else
     s+="Rendszerindítás: UEFI\n"
   fi
+  (( ${USB_TARGET:-0} )) && s+="USB-s meghajtó: igen – az alaplap boot-bejegyzései NEM változnak, indítás a boot menüből\n"
   [[ -n ${KPARAMS:-} ]] && s+="Kernelparaméterek: $KPARAMS\n"
   (( ${WIFI_WL:-0} )) && s+="Wifi: Broadcom (broadcom-wl-dkms driver)\n"
   [[ $DE == kde ]] && s+="KDE kinézet:    $KDELOOK\n"
@@ -236,9 +251,9 @@ confirm_all() {
   fi
   s+="\n"
   case $MODE in
-    new)      s+="LEMEZ:  $TARGET  ($DISK_GIB GiB)  --  a TELJES tartalma TÖRLŐDIK!\n"
+    new)      s+="LEMEZ:  $(usb_tag "$TARGET")$TARGET  ($DISK_GIB GiB)  --  a TELJES tartalma TÖRLŐDIK!\n"
               s+="        $(lsf MODEL "$TARGET")  [sorozatszám: $(lsf SERIAL "$TARGET")]\n" ;;
-    keephome) s+="LEMEZ:  $TARGET  ($DISK_GIB GiB)  --  a /home MARAD, törlődik: ${DEL_PARTS[*]}\n" ;;
+    keephome) s+="LEMEZ:  $(usb_tag "$TARGET")$TARGET  ($DISK_GIB GiB)  --  a /home MARAD, törlődik: ${DEL_PARTS[*]}\n" ;;
     *)        s+="LEMEZ:  meglévő partíciók használata\n" ;;
   esac
   s+="  EFI   $ESP_PART  ->  $ESP_MOUNT   $( ((FORMAT_ESP)) && echo '[FORMÁZÁS]' || echo '[megmarad]' )  $esp_sz\n"

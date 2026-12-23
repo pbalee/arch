@@ -21,6 +21,7 @@ write_chroot_script() {
     printf 'I_GRUBTHEME=%q\n' "$GRUBTHEME"
     printf 'I_BOOTMODE=%q\n' "$BOOTMODE"
     printf 'I_GRUB_DISK=%q\n' "$GRUB_DISK"
+    printf 'I_USB_TARGET=%q\n' "${USB_TARGET:-0}"
     printf 'I_KPARAMS=%q\n' "${KPARAMS:-}"
     printf 'I_GFXMODE=%q\n' "${GFXMODE:-1920x1080,auto}"
     printf 'I_DARK=%q\n' "$DARKTHEME"
