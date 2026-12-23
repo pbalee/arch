@@ -46,6 +46,7 @@ phase2() {
   has solidcraft && install_solidcraft
   has wxscreensaver && install_wxscreensaver
   has flipclock && install_flipclock
+  has eszterga && install_eszterga
   has hanabi && install_hanabi
   has autoupdate && setup_autoupdate
   fix_home_owner

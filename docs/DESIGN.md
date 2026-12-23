@@ -443,7 +443,9 @@ done
 ```
 
 A saját GitHub-projektek (wxscreensaver, Flip óra) ugyanígy, `git clone` + `makepkg -si` módon települnek, 180 másodperces
-időkorláttal, hogy egy lefagyott letöltés ne akassza meg a telepítést.
+időkorláttal, hogy egy lefagyott letöltés ne akassza meg a telepítést. Az **Eszterga CNC Editor** kész Arch-csomag (`Eszterga-CNC-Editor-Arch.pacman`) a
+saját repó `legujabb` kiadásából: a telepítő letölti (újrapróbálkozással), ellenőrzi, hogy a csomag neve `eszterga-cnc-editor`-e, és `pacman -U`-val
+telepíti; a függőségeit (gtk3, nss, alsa-lib…) a pacman a hivatalos tárolóból hozza.
 
 ## 12. A célrendszeren maradó könyvtár és a `bluelight-apps`
 

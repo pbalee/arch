@@ -21,6 +21,23 @@ install_flipclock() {
   builder_down
 }
 
+# Eszterga CNC Editor: a saját GitHub-kiadás („legujabb”) kész Arch-csomagja, pacman -U-val (nem kell hozzá építés).
+# A csomag nincs aláírva (a saját GitHub Actions fordítja), ezért előbb letöltjük, megnézzük, hogy tényleg ez a csomag-e, és helyi fájlként telepítjük.
+install_eszterga() {
+  local url="https://github.com/${I_GH_USER}/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman" tmp f
+  say "Eszterga CNC Editor (GitHub-kiadás)"
+  tmp=$(mktemp -d) || { warn "Az Eszterga CNC Editor telepítése nem sikerült (nincs ideiglenes mappa)."; return 0; }
+  f="$tmp/eszterga.pacman"
+  if curl -fL --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 900 -o "$f" "$url" \
+     && (( $(stat -c %s "$f") > 1000000 )) \
+     && [[ $(pacman -Qp "$f" 2>/dev/null | awk '{print $1}') == eszterga-cnc-editor ]]; then
+    pacman -U --noconfirm "$f" || warn "Az Eszterga CNC Editor telepítése nem sikerült."
+  else
+    warn "Az Eszterga CNC Editor letöltése nem sikerült (vagy nem a várt csomag): $url"
+  fi
+  rm -rf "$tmp"
+}
+
 # GLava: saját PKGBUILD (files/pkgbuilds/glava), a forrás egy rögzített commit – az AUR-ból nem települ
 install_glava() {
   local d=/var/tmp/builder/glava

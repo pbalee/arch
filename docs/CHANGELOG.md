@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.7 / v0.6.x –  biztonság, Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.7.7** Új extra: **Eszterga CNC Editor** (alapból bepipálva). A saját GitHub-kiadás kész Arch-csomagját (`legujabb` → `Eszterga-CNC-Editor-Arch.pacman`) tölti le és `pacman -U`-val telepíti; a `bluelight-apps`-ból is telepíthető/eltávolítható.
 - **v0.7.6** Telepítés USB-s meghajtóra: a lemez- és partíciólista `[USB]` jelölést kapott; USB-s célnál a GRUB csak a meghajtó fallback útvonalára (`EFI/BOOT/BOOTX64.EFI`) kerül `--removable --no-nvram` módban, így a belső rendszer `GRUB` nevű UEFI-bejegyzése megmarad. A telepítő és a README elmagyarázza, mi történik. Új: `tests/test_usb.sh`.
 - **(v0.7.5 után, csak dokumentáció)** a README „Indítás” része a wifi-hez csatlakozást is leírja (`iwctl`).
 - **v0.7.5** A saját GLava ne frissüljön az AUR-os verzióra: a PKGBUILD `epoch=1`-et kapott, a telepítő pedig `IgnorePkg = glava` sort tesz a `/etc/pacman.conf`-ba (a pacman és a yay is betartja). Továbbá: Clapper NVIDIA + Wayland alatt: az alkalmazás lejátszáskor összeomlott (GStreamer-GL `gstglcolorconvert.c: code should not be reached`). A `GST_GL_PLATFORM=glx` „Failed to create GL context” hibát adott, a `GDK_DISABLE=gl` (szoftveres GTK-rajzolás) működik. NVIDIA videókártyánál a telepítő egy `/usr/local/bin/clapper` indítószkriptet tesz fel, amely így indítja a Clappert (a Hanabit és más programokat nem érinti). Ezen felül NVIDIA:
