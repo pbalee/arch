@@ -20,10 +20,17 @@ is_usb_disk "" && t_fail "üres nem USB" || t_ok "üres nem USB"
 assert_eq "$(list_disks)" $'/dev/sdx\n[USB]  500G  Modell\n/dev/sdy\n500G  Modell' "lemezlista jelölése"
 
 # ask_disk: a boot partíció lemeze dönt
-MSGS=0; msg() { MSGS=$((MSGS+1)); }; cancel() { exit 1; }; menu() { echo "$M"; }
+MSGS=0; msg() { MSGS=$((MSGS+1)); }; cancel() { exit 1; }; menu() { echo "$M"; }; yn() { return 1; }
 ask_disk_new() { TARGET=$T; }; ask_disk_existing() { ESP_PART=$E; }
 M=new T=/dev/sdx; ask_disk; assert_eq "$USB_TARGET/$MSGS" "1/1" "új lemez, USB: jelző és magyarázat"
 M=new T=/dev/sdy; ask_disk; assert_eq "$USB_TARGET/$MSGS" "0/1" "új lemez, belső"
+# hordozható mód felajánlása: igen -> GPU=portable, nem -> marad; belső lemeznél nem kérdez
+Q=0; yn() { Q=$((Q+1)); return "$ANS"; }
+GPU=nvidia ANS=0 Q=0; M=new T=/dev/sdx; ask_disk; assert_eq "$GPU/$Q" "portable/1" "USB + igen: hordozható mód"
+GPU=nvidia ANS=1 Q=0; M=new T=/dev/sdx; ask_disk; assert_eq "$GPU/$Q" "nvidia/1" "USB + nem: marad a GPU"
+GPU=portable ANS=0 Q=0; M=new T=/dev/sdx; ask_disk; assert_eq "$GPU/$Q" "portable/0" "már hordozható: nem kérdez újra"
+GPU=nvidia ANS=0 Q=0; M=new T=/dev/sdy; ask_disk; assert_eq "$GPU/$Q" "nvidia/0" "belső lemez: nem kérdez"
+yn() { return 1; }
 M=existing E=/dev/sdx1; ask_disk; assert_eq "$USB_TARGET" "1" "meglévő: EFI az USB-n"
 M=existing E=/dev/sdy1; ask_disk; assert_eq "$USB_TARGET" "0" "meglévő: EFI belső lemezen"
 

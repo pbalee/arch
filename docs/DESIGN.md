@@ -602,6 +602,8 @@ adatvezérelt szerkezet közvetlen előnye.
 | `test_syntax.sh` | minden modul szintaxisa (`bash -n`); a Python-szkript `py_compile`-lal |
 | `test_modules.sh` | a várt függvények léteznek, nincs duplikált definíció, a `put_file` hivatkozások létező fájlokra mutatnak |
 | `test_catalog.sh` | az `extras.conf` épsége (mezőszám, egyedi azonosítók, létező függvények), a csomaglista a katalógusból áll össze |
+| `test_portable.sh` | hordozható mód: a csomaglistában minden GPU-illesztő és mindkét mikrokód, az `autodetect` kikerül az initramfs-hookok közül |
+| `test_usb.sh` | USB-s cél felismerése, `[USB]` jelölés, GRUB NVRAM nélkül, hordozható mód felajánlása |
 | `test_hardware.sh` | videókártya- és wifi-felismerés, kernelparaméterek, GRUB-felbontás, a BIOS boot partíció helyének számítása |
 | `test_chroot.sh` | az `install.env` és a fájlok előkészítése egy hamis célkönyvtárba |
 | `test_cleanlog.sh` | a naplótisztítás: a lényeges sorok megmaradnak, a zaj kiszűrődik |

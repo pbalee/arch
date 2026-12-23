@@ -33,6 +33,12 @@ Mit jelent ez?
    a gép alapból ugyanazt indítja, mint eddig.
  - Az USB-s rendszert a gép boot menüjéből indíthatod
    (bekapcsoláskor F8 / F11 / F12 / Esc, géptől függ)."
+    if [[ ${GPU:-} != portable ]] && yn "Hordozható rendszer" "Az USB-s rendszert más gépen is használni szeretnéd?
+
+IGEN = HORDOZHATÓ mód: Intel + AMD + NVIDIA illesztők egyszerre, mindkét processzor-mikrokód, és az initramfs nem a mostani gép hardveréhez igazodik. Nagyobb lesz, de bármely gépen indulhat. (Az NVIDIA-illesztő csak RTX 20xx / GTX 16xx és újabb kártyát ismer.)
+NEM = a mostani gép videókártyájához igazított rendszer (kisebb, de más gépen elakadhat)."; then
+      GPU=portable
+    fi
   fi
 }
 

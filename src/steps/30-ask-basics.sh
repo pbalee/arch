@@ -26,7 +26,8 @@ ask_software() {
       other  "Egyéb / alap (nincs extra driver)" \
       nvidia "NVIDIA (nvidia-open, RTX 20xx / GTX 16xx és újabb)" \
       amd    "AMD (mesa + vulkan-radeon)" \
-      intel  "Intel (mesa + vulkan-intel + media driver)") || cancel
+      intel  "Intel (mesa + vulkan-intel + media driver)" \
+      portable "HORDOZHATÓ (USB-s rendszer: Intel + AMD + NVIDIA együtt, bármely gépen induljon)") || cancel
 
   # Kernelparaméterek: csak akkor kérdezünk, ha van mit felajánlani (ismert gép, vagy a live rendszert is paraméterrel indítottad)
   if [[ -n ${KPARAMS:-} ]]; then

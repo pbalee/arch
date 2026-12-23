@@ -26,6 +26,14 @@ grub_install_uefi() {
   (( ok_grub ))
 }
 
+# Hordozható rendszer: az initramfs ne a telepítő gép hardveréhez igazodjon (autodetect), hanem minden tárolóvezérlő- és
+# videómeghajtót tartalmazzon – így más gépen (SATA / NVMe / USB, más GPU) is elindul. Nagyobb lesz, de megéri.
+mkinitcpio_portable() {   # [mkinitcpio.conf útvonal]
+  local f=${1:-/etc/mkinitcpio.conf}
+  sed -i -E '/^HOOKS=/ s/ autodetect//' "$f"
+  say "Hordozható rendszer: az initramfs hardver-felismerés nélkül készül (bármely gépen induljon)"
+}
+
 phase1() {
   say "Idő, nyelv, billentyűzet, konzol betűtípus ($I_FONT), gépnév"
   ln -sf "/usr/share/zoneinfo/$I_TZ" /etc/localtime
@@ -42,6 +50,7 @@ EOF
   if [[ $I_GPU == nvidia ]] && ! grep -q 'nvidia_drm' /etc/mkinitcpio.conf; then
     sed -i -E 's/^MODULES=\((.*)\)/MODULES=(\1 nvidia nvidia_modeset nvidia_uvm nvidia_drm)/' /etc/mkinitcpio.conf
   fi
+  [[ $I_GPU == portable ]] && mkinitcpio_portable
   say "initramfs újragenerálása (billentyűzetkiosztás, betűtípus)"
   mkinitcpio -P || warn "mkinitcpio figyelmeztetés."
 
@@ -198,7 +207,7 @@ EOF
   }
   setvar GRUB_DISABLE_OS_PROBER false
   setvar GRUB_TIMEOUT 5
-  if [[ $I_GPU == nvidia ]] && ! grep -q 'nvidia-drm.modeset' /etc/default/grub; then
+  if [[ $I_GPU == nvidia || $I_GPU == portable ]] && ! grep -q 'nvidia-drm.modeset' /etc/default/grub; then
     sed -i 's|^\(GRUB_CMDLINE_LINUX_DEFAULT="[^"]*\)"|\1 nvidia-drm.modeset=1 nvidia-drm.fbdev=1"|' /etc/default/grub
   fi
   # Gépspecifikus kernelparaméterek (pl. régi Dell Latitude E5410: acpi=noirq) – amelyik még nincs benne

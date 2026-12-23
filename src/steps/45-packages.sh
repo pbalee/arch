@@ -5,6 +5,7 @@ build_package_list() {
   local ucode=""
   grep -q GenuineIntel /proc/cpuinfo && ucode=intel-ucode
   grep -q AuthenticAMD /proc/cpuinfo && ucode=amd-ucode
+  [[ $GPU == portable ]] && ucode="intel-ucode amd-ucode"   # hordozható rendszer: bármelyik gyártó processzorán induljon
 
   # ---- KÖZÖS alap (minden asztali környezethez) ----
   PKGS=(base base-devel linux linux-firmware linux-headers $ucode terminus-font
@@ -56,6 +57,11 @@ build_package_list() {
     amd)    PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon libva-mesa-driver) ;;
     # intel-media-driver: Broadwell és újabb; libva-intel-driver: a régebbi (pl. Arrandale/Sandy Bridge) videógyorsítás
     intel)  PKGS+=(mesa lib32-mesa intel-media-driver libva-intel-driver vulkan-intel lib32-vulkan-intel) ;;
+    # Hordozható (USB-s) rendszer: minden illesztő egyszerre. A libglvnd azt a gyártót használja, amelyiknek van kártyája a gépben.
+    # Az nvidia-open csak Turing (RTX 20xx / GTX 16xx) és újabb kártyát ismer; régebbin az nvidia-utils kitiltja a nouveau-t, ott szoftveres rajzolás lesz.
+    portable) PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon libva-mesa-driver
+                     intel-media-driver libva-intel-driver vulkan-intel lib32-vulkan-intel
+                     nvidia-open nvidia-settings nvidia-utils lib32-nvidia-utils opencl-nvidia) ;;
     other)  has gaming && PKGS+=(mesa lib32-mesa vulkan-swrast lib32-vulkan-swrast) ;;
   esac
 
