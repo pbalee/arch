@@ -54,12 +54,13 @@ build_package_list() {
   case $GPU in
     # libva-nvidia-driver szándékosan nincs: a VLC/Clapper VA-API-n át hibázik vele (vaDeriveImage), a hardveres dekódolás VDPAU-n (nvidia-utils) működik
     nvidia) PKGS+=(nvidia-open nvidia-settings nvidia-utils lib32-nvidia-utils opencl-nvidia) ;;
-    amd)    PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon libva-mesa-driver) ;;
+    # libva-mesa-driver már nincs külön: a mesa tartalmazza a VA-API illesztőt
+    amd)    PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon) ;;
     # intel-media-driver: Broadwell és újabb; libva-intel-driver: a régebbi (pl. Arrandale/Sandy Bridge) videógyorsítás
     intel)  PKGS+=(mesa lib32-mesa intel-media-driver libva-intel-driver vulkan-intel lib32-vulkan-intel) ;;
     # Hordozható (USB-s) rendszer: minden illesztő egyszerre. A libglvnd azt a gyártót használja, amelyiknek van kártyája a gépben.
     # Az nvidia-open csak Turing (RTX 20xx / GTX 16xx) és újabb kártyát ismer; régebbin az nvidia-utils kitiltja a nouveau-t, ott szoftveres rajzolás lesz.
-    portable) PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon libva-mesa-driver
+    portable) PKGS+=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon
                      intel-media-driver libva-intel-driver vulkan-intel lib32-vulkan-intel
                      nvidia-open nvidia-settings nvidia-utils lib32-nvidia-utils opencl-nvidia) ;;
     other)  has gaming && PKGS+=(mesa lib32-mesa vulkan-swrast lib32-vulkan-swrast) ;;

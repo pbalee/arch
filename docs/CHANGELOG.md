@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.7 / v0.6.x –  biztonság, Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.7.9** A `libva-mesa-driver` kikerült a csomaglistából (AMD és hordozható mód): az Arch-ban már nincs külön csomag, a VA-API illesztő a `mesa`-ban van. Ettől a telepítés közben megjelenő „Nem található csomagok” figyelmeztetés eltűnik.
 - **v0.7.8** **Hordozható mód** USB-s rendszerhez: új „Hordozható” tétel a Videókártya menüben (USB-s célnál a telepítő fel is ajánlja). Egyszerre települ az Intel + AMD + NVIDIA illesztő és mindkét mikrokód, az initramfs `autodetect` nélkül készül, a Clapper-indító futáskor dönt az NVIDIA-ról. Új: `tests/test_portable.sh`.
 - **v0.7.7** Új extra: **Eszterga CNC Editor** (alapból bepipálva). A saját GitHub-kiadás kész Arch-csomagját (`legujabb` → `Eszterga-CNC-Editor-Arch.pacman`) tölti le és `pacman -U`-val telepíti; a `bluelight-apps`-ból is telepíthető/eltávolítható.
 - **v0.7.6** Telepítés USB-s meghajtóra: a lemez- és partíciólista `[USB]` jelölést kapott; USB-s célnál a GRUB csak a meghajtó fallback útvonalára (`EFI/BOOT/BOOTX64.EFI`) kerül `--removable --no-nvram` módban, így a belső rendszer `GRUB` nevű UEFI-bejegyzése megmarad. A telepítő és a README elmagyarázza, mi történik. Új: `tests/test_usb.sh`.
