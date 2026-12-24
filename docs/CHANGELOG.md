@@ -1,6 +1,7 @@
 # Változásnapló
 
 ## v0.7 / v0.6.x –  biztonság, Windows-hálózat, tűzfal, Hanabi, napló
+- **v0.8.0** Új extrák: **Xbox vezérlő (Bluetooth)** (alapból bepipálva: `disable_ertm=1` a Bluetooth-modulnak + bluez; hivatalos csomagok, nincs AUR) és **xpadneo** (AUR DKMS, alapból nincs bepipálva; rezgés, akkumulátor-kijelzés). Mindkettő a `bluelight-apps`-ból is kezelhető.
 - **v0.7.9** A `libva-mesa-driver` kikerült a csomaglistából (AMD és hordozható mód): az Arch-ban már nincs külön csomag, a VA-API illesztő a `mesa`-ban van. Ettől a telepítés közben megjelenő „Nem található csomagok” figyelmeztetés eltűnik.
 - **v0.7.8** **Hordozható mód** USB-s rendszerhez: új „Hordozható” tétel a Videókártya menüben (USB-s célnál a telepítő fel is ajánlja). Egyszerre települ az Intel + AMD + NVIDIA illesztő és mindkét mikrokód, az initramfs `autodetect` nélkül készül, a Clapper-indító futáskor dönt az NVIDIA-ról. Új: `tests/test_portable.sh`.
 - **v0.7.7** Új extra: **Eszterga CNC Editor** (alapból bepipálva). A saját GitHub-kiadás kész Arch-csomagját (`legujabb` → `Eszterga-CNC-Editor-Arch.pacman`) tölti le és `pacman -U`-val telepíti; a `bluelight-apps`-ból is telepíthető/eltávolítható.

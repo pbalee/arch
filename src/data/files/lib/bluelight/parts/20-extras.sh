@@ -21,6 +21,16 @@ install_flipclock() {
   builder_down
 }
 
+# Xbox One / Series vezérlő Bluetooth-on: a Bluetooth ERTM funkcióját ki kell kapcsolni, különben a párosítás megakad
+# (a vezérlő csatlakozik-bontja a kapcsolatot). A beállítás újraindítás nélkül is érvénybe lép, ha a modul már be van töltve.
+install_gamepad() {
+  say "Xbox vezérlő: Bluetooth-beállítás (ERTM kikapcsolva)"
+  mkdir -p /etc/modprobe.d
+  printf '%s\n' '# Bluelight: Xbox One / Series vezérlő Bluetooth-os párosításához' 'options bluetooth disable_ertm=1' > /etc/modprobe.d/xbox-bluetooth.conf
+  if [[ -w /sys/module/bluetooth/parameters/disable_ertm ]]; then echo 1 > /sys/module/bluetooth/parameters/disable_ertm; fi
+  systemctl enable bluetooth >/dev/null 2>&1 || true
+}
+
 # Eszterga CNC Editor: a saját GitHub-kiadás („legujabb”) kész Arch-csomagja, pacman -U-val (nem kell hozzá építés).
 # A csomag nincs aláírva (a saját GitHub Actions fordítja), ezért előbb letöltjük, megnézzük, hogy tényleg ez a csomag-e, és helyi fájlként telepítjük.
 install_eszterga() {

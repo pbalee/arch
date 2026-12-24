@@ -47,6 +47,7 @@ phase2() {
   has wxscreensaver && install_wxscreensaver
   has flipclock && install_flipclock
   has eszterga && install_eszterga
+  has gamepad && install_gamepad
   has hanabi && install_hanabi
   has autoupdate && setup_autoupdate
   fix_home_owner

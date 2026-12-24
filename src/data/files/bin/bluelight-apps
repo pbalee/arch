@@ -46,6 +46,7 @@ post_flatpak()   { run flatpak remote-add --if-not-exists flathub https://dl.fla
 unpost_solidcraft() { run rm -rf /opt/solidcraft /usr/local/bin/solidcraft /usr/share/applications/solidcraft.desktop; }
 unpost_terep2()  { run rm -rf /opt/terep2 /usr/share/applications/terep2.desktop; }
 unpost_hanabi()  { run rm -rf /usr/share/gnome-shell/extensions/hanabi-extension@jeffshee.github.io /usr/share/glib-2.0/schemas/io.github.jeffshee.hanabi-extension.gschema.xml; run glib-compile-schemas /usr/share/glib-2.0/schemas; }
+unpost_gamepad() { run rm -f /etc/modprobe.d/xbox-bluetooth.conf; }
 unpost_devtools(){ run rm -f /etc/profile.d/android-sdk.sh; }
 
 is_installed() {
